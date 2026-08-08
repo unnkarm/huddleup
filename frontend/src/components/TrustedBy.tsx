@@ -1,5 +1,5 @@
 import React from 'react';
-import { TECH_STACK } from '../data/mockData';
+import { TECH_STACK } from '../data/landingData';
 import { Sparkles, Zap, Globe, Database, Cpu, Box } from 'lucide-react';
 
 export const TrustedBy: React.FC = () => {

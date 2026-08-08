@@ -37,9 +37,17 @@ def search(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> SearchResponse:
-    workspace_ids = [workspace_id] if workspace_id else get_user_workspace_ids(current_user, db)
+    user_ws_ids = get_user_workspace_ids(current_user, db)
+    if workspace_id:
+        if workspace_id not in user_ws_ids:
+            return SearchResponse(query=q, results=[])
+        workspace_ids = [workspace_id]
+    else:
+        workspace_ids = user_ws_ids
+
     if not workspace_ids:
         return SearchResponse(query=q, results=[])
+
 
     like_pattern = f"%{q}%"
     results: list[SearchResult] = []

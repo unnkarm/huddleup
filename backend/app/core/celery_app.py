@@ -6,9 +6,11 @@ celery_app = Celery(
     "meetpilot",
     broker=settings.CELERY_BROKER_URL,
     backend=settings.CELERY_RESULT_BACKEND,
+    include=["app.workers.meeting_processor"],
 )
 
 celery_app.conf.update(
+    broker_connection_retry_on_startup=True,
     task_serializer="json",
     accept_content=["json"],
     result_serializer="json",
@@ -20,5 +22,4 @@ celery_app.conf.update(
     task_acks_late=True,
 )
 
-# Ensures @celery_app.task definitions in workers/ are registered.
-celery_app.autodiscover_tasks(["app.workers"])
+

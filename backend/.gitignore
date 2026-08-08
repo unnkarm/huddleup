@@ -1,3 +1,41 @@
+# Environment secrets
 .env
 .env.*
+.env.local
 !.env.example
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+.mypy_cache/
+.ruff_cache/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local storage files
+storage/*
+!storage/.gitkeep
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+
+# Logs
+*.log

@@ -27,6 +27,8 @@ class Workspace(Base):
     owner = relationship("User", back_populates="owned_workspaces")
     members = relationship("WorkspaceMember", back_populates="workspace", cascade="all, delete-orphan")
     meetings = relationship("Meeting", back_populates="workspace", cascade="all, delete-orphan")
+    integrations = relationship("WorkspaceIntegration", back_populates="workspace", cascade="all, delete-orphan")
+
 
 
 class WorkspaceMember(Base):

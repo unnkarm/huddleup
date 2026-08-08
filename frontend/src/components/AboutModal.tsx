@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Bot, Target, Compass, Cpu, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { TECH_STACK } from '../data/mockData';
+import { TECH_STACK } from '../data/landingData';
 
 interface AboutModalProps {
   isOpen: boolean;

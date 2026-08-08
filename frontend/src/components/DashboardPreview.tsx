@@ -1,21 +1,126 @@
 import React, { useState } from 'react';
-import { MOCK_MEETINGS } from '../data/mockData';
 import { Meeting, TaskItem } from '../types';
 import { Home, Calendar, CheckSquare, Search, Settings, FileText, Mic, MessageSquare, Sparkles, Clock, CheckCircle2, ChevronRight, Send, AlertCircle, Plus, User } from 'lucide-react';
 
+const SHOWCASE_PREVIEW_MEETINGS: Meeting[] = [
+  {
+    id: 'sprint-planning',
+    workspaceId: 'demo',
+    title: 'Weekly Sprint Planning',
+    status: 'completed',
+    date: 'Today, 10:00 AM',
+    duration: '45 mins',
+    participants: [
+      { name: 'Sarah Chen', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', role: 'Lead Architect' },
+      { name: 'Alex Rivera', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', role: 'Product Manager' },
+      { name: 'Elena Rostova', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', role: 'Frontend Eng' },
+    ],
+    summary: {
+      overview: 'The team aligned on the Q3 Auth Refactor sprint goals, API rate-limiting updates, and micro-frontend transition timeline. Sarah will lead OAuth token security, while Alex finalizes customer migration specs.',
+      keyTakeaways: [
+        'Auth service migration shifted to modern OAuth 2.1 PKCE standards to mitigate legacy session vulnerabilities.',
+        'Redis caching cluster will be upgraded to support sub-5ms transcript index lookups.',
+        'Weekly release candidate scheduled for Thursday evening with fallback rollback automation.'
+      ],
+      nextSteps: [
+        'Sarah to complete OAuth 2.1 migration blueprint by Friday 5 PM.',
+        'Elena to implement responsive Meeting Memory canvas components.'
+      ]
+    },
+    tasks: [
+      {
+        id: 't-1',
+        title: 'Complete OAuth 2.1 authentication flow implementation',
+        assignee: { name: 'Sarah Chen', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', role: 'Lead Architect' },
+        dueDate: 'This Friday',
+        completed: false,
+        timestamp: '18:24',
+        priority: 'high',
+        status: 'todo'
+      },
+      {
+        id: 't-2',
+        title: 'Configure Redis cluster rate-limiting for transcript search API',
+        assignee: { name: 'Marcus Vance', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', role: 'DevOps Lead' },
+        dueDate: 'Next Monday',
+        completed: true,
+        timestamp: '24:10',
+        priority: 'medium',
+        status: 'done'
+      }
+    ],
+    decisions: [
+      {
+        id: 'd-1',
+        topic: 'Authentication Standard',
+        outcome: 'Migrate legacy JWT refresh flow to OAuth 2.1 PKCE with secure HttpOnly cookies.',
+        timestamp: '18:10'
+      }
+    ],
+    transcript: [
+      { id: 'tr-1', speaker: 'Alex Rivera', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', time: '00:15', startTime: 15, endTime: 30, text: 'Good morning everyone! Let’s jump straight into the sprint scope for authentication and transcript index performance.' },
+      { id: 'tr-2', speaker: 'Sarah Chen', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', time: '03:40', startTime: 220, endTime: 245, text: 'I completed the audit of our auth service. We should deprecate custom JWT refresh tokens in favor of OAuth 2.1 standard PKCE.' }
+    ]
+  },
+  {
+    id: 'product-review',
+    workspaceId: 'demo',
+    title: 'Product Strategy & Roadmap Review',
+    status: 'completed',
+    date: 'Yesterday, 2:30 PM',
+    duration: '30 mins',
+    participants: [
+      { name: 'Alex Rivera', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', role: 'Product Manager' },
+      { name: 'Jessica Taylor', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', role: 'Head of Design' }
+    ],
+    summary: {
+      overview: 'Reviewed enterprise customer feedback for MeetPilot AI dashboard. Consensus reached to streamline meeting card metrics, add instant PDF export, and introduce dark mode workspace toggles.',
+      keyTakeaways: [
+        '92% of users requested one-click action item export to Linear and Jira.',
+        'Design team finalized the dark glassmorphic UI system inspired by Linear and Vercel.'
+      ],
+      nextSteps: ['Jessica to deliver dark UI component library by Friday.']
+    },
+    tasks: [
+      {
+        id: 't-3',
+        title: 'Export design system tokens for dark luxury theme',
+        assignee: { name: 'Jessica Taylor', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', role: 'Head of Design' },
+        dueDate: 'Friday',
+        completed: true,
+        timestamp: '14:20',
+        priority: 'high',
+        status: 'done'
+      }
+    ],
+    decisions: [
+      {
+        id: 'd-2',
+        topic: 'Integrations Focus',
+        outcome: 'Prioritize Linear and Notion exports before Slack digest integrations.',
+        timestamp: '11:15'
+      }
+    ],
+    transcript: [
+      { id: 'tr-3', speaker: 'Jessica Taylor', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', time: '02:10', startTime: 130, endTime: 155, text: 'Our core design philosophy is total clarity: minimal noise, high visual contrast, and lightning fast navigation.' }
+    ]
+  }
+];
+
 export const DashboardPreview: React.FC = () => {
-  const [selectedMeeting, setSelectedMeeting] = useState<Meeting>(MOCK_MEETINGS[0]);
+  const [selectedMeeting, setSelectedMeeting] = useState<Meeting>(SHOWCASE_PREVIEW_MEETINGS[0]);
   const [activeTab, setActiveTab] = useState<'summary' | 'tasks' | 'transcript' | 'chat'>('summary');
   const [sidebarNav, setSidebarNav] = useState<'home' | 'meetings' | 'tasks' | 'search' | 'settings'>('meetings');
 
   // Dynamic preview tasks
   const [previewTasks, setPreviewTasks] = useState<Record<string, TaskItem[]>>(() => {
     const initial: Record<string, TaskItem[]> = {};
-    MOCK_MEETINGS.forEach((m) => {
+    SHOWCASE_PREVIEW_MEETINGS.forEach((m) => {
       initial[m.id] = [...m.tasks];
     });
     return initial;
   });
+
 
   const [previewQuickTitle, setPreviewQuickTitle] = useState('');
   const [previewQuickAssignee, setPreviewQuickAssignee] = useState('Sarah Chen');
@@ -35,7 +140,8 @@ export const DashboardPreview: React.FC = () => {
       dueDate: 'This Week',
       completed: false,
       timestamp: 'Just now',
-      priority: 'high'
+      priority: 'high',
+      status: 'todo'
     };
 
     setPreviewTasks(prev => ({
@@ -146,7 +252,7 @@ export const DashboardPreview: React.FC = () => {
               {/* Meetings List */}
               <div className="pt-4 border-t border-[#27272A] space-y-2">
                 <div className="text-[10px] font-mono uppercase text-slate-500 px-2">Recent Recordings</div>
-                {MOCK_MEETINGS.slice(0, 3).map((m) => (
+                {SHOWCASE_PREVIEW_MEETINGS.slice(0, 3).map((m) => (
                   <div
                     key={m.id}
                     onClick={() => setSelectedMeeting(m)}

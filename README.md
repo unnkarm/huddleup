@@ -5,17 +5,17 @@ summarizes it, extracts tasks and decisions, and lets you chat with the meeting.
 
 ```
 meetpilot/
-├── frontend/     existing React/Vite app (uses mockData.ts today)
+├── frontend/     React/Vite app wired to FastAPI backend via SWR & Clerk JWT
 ├── backend/      FastAPI + PostgreSQL(pgvector) + Redis + Celery
 └── docker-compose.yml
 ```
 
 ## Stack
 
-- **API**: FastAPI, SQLAlchemy 2.0, JWT auth
+- **API**: FastAPI, SQLAlchemy 2.0, Clerk & JWT auth
 - **DB**: PostgreSQL + pgvector (semantic search over transcripts)
 - **Queue**: Redis + Celery (background meeting processing)
-- **AI**: Google Gemini — audio transcription with speaker diarization, meeting
+- **AI**: Google Gemini 2.0 Flash — audio transcription with speaker diarization, meeting
   summarization, task/decision extraction, embeddings, and meeting chat
 
 ## Quickstart
@@ -45,7 +45,7 @@ meetpilot/
 POST /api/v1/meetings/upload  (multipart: workspace_id, title, file)
         │
         ▼
-Meeting row created, status = "queued", audio saved to disk
+Meeting row created, status = "queued", audio saved to storage
         │
         ▼
 Celery task `process_meeting` queued via Redis
@@ -74,42 +74,34 @@ and asks Gemini to answer using only that context — citing a timestamp back.
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/api/v1/auth/register` | |
-| POST | `/api/v1/auth/login` | |
-| POST | `/api/v1/auth/refresh` | |
-| GET | `/api/v1/users/me` | |
-| POST | `/api/v1/workspaces` | |
-| GET | `/api/v1/workspaces` | |
-| POST | `/api/v1/workspaces/{id}/invite` | invite by email; user must already exist |
-| GET | `/api/v1/workspaces/{id}/members` | |
-| PATCH | `/api/v1/workspaces/{id}/members/{user_id}` | change role |
-| POST | `/api/v1/meetings/upload` | multipart upload, kicks off processing |
-| GET | `/api/v1/meetings?workspace_id=` | |
-| GET / DELETE | `/api/v1/meetings/{id}` | |
-| GET | `/api/v1/meetings/{id}/transcript` | |
-| GET | `/api/v1/meetings/{id}/summary` | |
-| GET | `/api/v1/meetings/{id}/tasks` | |
-| GET | `/api/v1/meetings/{id}/decisions` | |
-| PATCH | `/api/v1/tasks/{id}` | update status/priority/due date/assignee |
-| GET | `/api/v1/search?q=&workspace_id=` | meetings, transcripts, tasks, decisions |
-| POST / GET | `/api/v1/meetings/{id}/chat` | ask a question / fetch history |
+| GET | `/api/v1/auth/me` | Authenticated Clerk user sync |
+| GET | `/api/v1/users/me` | Current user profile |
+| GET | `/api/v1/users/notifications` | User meeting and task activity feed |
+| POST | `/api/v1/workspaces` | Create isolated workspace |
+| GET | `/api/v1/workspaces` | List active user workspaces |
+| POST | `/api/v1/workspaces/{id}/invite` | Invite user by email |
+| GET | `/api/v1/workspaces/{id}/members` | List workspace members |
+| PATCH | `/api/v1/workspaces/{id}/members/{user_id}` | Change member role |
+| POST | `/api/v1/meetings/upload` | Multipart upload, kicks off processing pipeline |
+| GET | `/api/v1/meetings?workspace_id=` | List workspace meetings with duration and status |
+| GET / DELETE | `/api/v1/meetings/{id}` | Get meeting detail / delete meeting and cascade |
+| GET | `/api/v1/meetings/{id}/audio` | Stream meeting audio recording for interactive playback |
+| GET | `/api/v1/meetings/{id}/transcript` | Get diarized speaker segments with timestamps |
+| GET | `/api/v1/meetings/{id}/summary` | Get executive overview, takeaways, and next steps |
+| GET | `/api/v1/meetings/{id}/tasks` | Get meeting-specific action items |
+| GET | `/api/v1/meetings/{id}/decisions` | Get consensus decisions |
+| GET | `/api/v1/tasks?workspace_id=` | Get all workspace tasks for Kanban board |
+| POST | `/api/v1/tasks` | Quick add action item |
+| PATCH | `/api/v1/tasks/{id}` | Update task status (todo/doing/done), priority, assignee |
+| GET | `/api/v1/search?q=&workspace_id=` | Semantic search across meetings, transcripts, tasks, decisions |
+| POST / GET | `/api/v1/meetings/{id}/chat` | Ask grounded AI question / fetch history |
 
-## What's intentionally simplified for now
+## Architecture Notes
 
-- **Migrations**: tables are created via `Base.metadata.create_all()` on API
-  startup rather than Alembic. Fine for getting started; move to Alembic
-  migrations before you have real production data to protect.
-- **Storage**: audio files are saved to local disk (`app/services/storage.py`).
-  The function signature is written so swapping in S3 later doesn't touch any
-  calling code.
-- **Frontend wiring**: the `frontend/` app still reads from `src/data/mockData.ts`.
-  Its data shapes were used as the source of truth for the backend's models and
-  schemas, so wiring it up should mostly be swapping mock data reads for `fetch`
-  calls against the endpoints above.
-- **Notifications**: rows are written to a `notifications` table
-  (meeting processed/failed, and the model supports task-assigned) but there's
-  no push/websocket delivery yet — the frontend would poll or you'd add a
-  websocket route later.
+- **Frontend Data Pipeline**: The frontend is 100% wired to the FastAPI backend via SWR with Clerk JWT authentication and automatic cache invalidation.
+- **Tenant Isolation**: All queries and mutations are strictly scoped to the active workspace ID.
+- **Storage**: Audio files are streamed via `/api/v1/meetings/{id}/audio` with tenant validation.
+
 
 ## Local dev without Docker
 

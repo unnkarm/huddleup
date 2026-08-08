@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Bot, Github, Sparkles, Menu, X, ArrowRight } from 'lucide-react';
+import { SignedIn, SignedOut, UserButton } from '@clerk/clerk-react';
+
 
 interface NavbarProps {
   onOpenGetStarted: () => void;
@@ -8,7 +10,7 @@ interface NavbarProps {
   onOpenDocs: () => void;
   onOpenAbout: () => void;
   onOpenFeaturesModal: () => void;
-  onOpenAuth: () => void;
+  onOpenAuth: (mode?: 'signin' | 'signup') => void;
   onLaunchApp: () => void;
 }
 
@@ -95,12 +97,29 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Action Buttons */}
         <div className="hidden md:flex items-center gap-3">
-          <button
-            onClick={onOpenAuth}
-            className="text-xs font-bold text-slate-300 hover:text-white px-3.5 py-2 transition-colors cursor-pointer"
-          >
-            Sign In
-          </button>
+          {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
+            <>
+              <SignedOut>
+                <button
+                  onClick={onOpenAuth}
+                  className="text-xs font-bold text-slate-300 hover:text-white px-3.5 py-2 transition-colors cursor-pointer"
+                >
+                  Sign In
+                </button>
+              </SignedOut>
+              <SignedIn>
+                <UserButton afterSignOutUrl="/" />
+              </SignedIn>
+            </>
+          ) : (
+            <button
+              onClick={onOpenAuth}
+              className="text-xs font-bold text-slate-300 hover:text-white px-3.5 py-2 transition-colors cursor-pointer"
+            >
+              Sign In
+            </button>
+          )}
+
           <button
             onClick={onLaunchApp}
             className="relative group overflow-hidden px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#8B5CF6] hover:bg-[#7c3aed] shadow-md shadow-[#8B5CF6]/20 transition-all duration-200 flex items-center gap-2 cursor-pointer"

@@ -31,17 +31,33 @@ class Meeting(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     workspace = relationship("Workspace", back_populates="meetings")
-    participants = relationship("MeetingParticipant", back_populates="meeting", cascade="all, delete-orphan")
+    participants = relationship(
+        "MeetingParticipant", back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True
+    )
     transcript_segments = relationship(
-        "TranscriptSegment", back_populates="meeting", cascade="all, delete-orphan",
+        "TranscriptSegment",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
         order_by="TranscriptSegment.start_time",
     )
-    summary = relationship("MeetingSummary", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
-    tasks = relationship("Task", back_populates="meeting", cascade="all, delete-orphan")
-    decisions = relationship("Decision", back_populates="meeting", cascade="all, delete-orphan")
+    summary = relationship(
+        "MeetingSummary", back_populates="meeting", uselist=False, cascade="all, delete-orphan", passive_deletes=True
+    )
+    tasks = relationship("Task", back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True)
+    decisions = relationship("Decision", back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True)
     chat_messages = relationship(
-        "ChatMessage", back_populates="meeting", cascade="all, delete-orphan",
+        "ChatMessage",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
         order_by="ChatMessage.created_at",
+    )
+    notifications = relationship(
+        "Notification",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
 
@@ -51,7 +67,9 @@ class MeetingParticipant(Base):
     __tablename__ = "meeting_participants"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    meeting_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("meetings.id"), nullable=False)
+    meeting_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("meetings.id", ondelete="CASCADE"), nullable=False
+    )
     user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     avatar_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
@@ -65,7 +83,7 @@ class MeetingSummary(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     meeting_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("meetings.id"), unique=True, nullable=False
+        UUID(as_uuid=True), ForeignKey("meetings.id", ondelete="CASCADE"), unique=True, nullable=False
     )
     overview: Mapped[str | None] = mapped_column(Text, nullable=True)
     key_takeaways: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
@@ -73,3 +91,4 @@ class MeetingSummary(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     meeting = relationship("Meeting", back_populates="summary")
+

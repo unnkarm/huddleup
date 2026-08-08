@@ -41,6 +41,9 @@ services:
       - "8000:8000"
     volumes:
       - audio_storage:/app/storage
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,17 +61,22 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
+      C_FORCE_ROOT: "true"
     volumes:
       - audio_storage:/app/storage
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
+
+
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
 
-  # Existing Vite/React frontend from meetpilot-ai-main. Not yet wired to the
-  # backend (it still runs on mockData.ts) -- point it at http://localhost:8000
-  # once you add real API calls.
+
+  # Vite/React frontend wired to the real FastAPI backend via SWR and Clerk JWT authentication.
   frontend:
     build: ./frontend
     restart: unless-stopped

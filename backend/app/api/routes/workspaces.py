@@ -112,3 +112,30 @@ def update_member_role(
 
     user = db.get(User, user_id)
     return WorkspaceMemberOut(user_id=user.id, role=member.role, name=user.name, email=user.email, avatar_url=user.avatar_url)
+
+
+@router.delete("/{workspace_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_workspace(
+    workspace_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    _membership=Depends(require_role(WorkspaceRole.owner)),
+):
+    """Deletes a workspace, its meetings, audio recordings, and member associations. Restricted to workspace owner."""
+    workspace = db.get(Workspace, workspace_id)
+    if workspace is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workspace not found")
+
+    # Clean up local audio files for meetings in this workspace
+    for meeting in workspace.meetings:
+        if meeting.audio_url and not meeting.audio_url.startswith("http"):
+            try:
+                import os
+                if os.path.exists(meeting.audio_url):
+                    os.remove(meeting.audio_url)
+            except Exception:
+                pass
+
+    db.delete(workspace)
+    db.commit()
+    return None
+
