@@ -28,8 +28,8 @@ class Settings(BaseSettings):
 
     # Gemini & AI Configuration (Configurable Quotas & Models)
     GEMINI_API_KEY: str = ""
-    GEMINI_TEXT_MODEL: str = "gemini-2.5-flash"
-    GEMINI_AUDIO_MODEL: str = "gemini-2.5-flash"
+    GEMINI_TEXT_MODEL: str = "gemini-3.5-flash"
+    GEMINI_AUDIO_MODEL: str = "gemini-3.5-flash"
     GEMINI_RPM_LIMIT: int = 15
     GEMINI_TPM_LIMIT: int = 1000000
     GEMINI_RPD_LIMIT: int = 1500

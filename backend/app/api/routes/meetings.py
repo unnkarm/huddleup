@@ -1,7 +1,9 @@
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session, selectinload
+
 
 from app.api.deps import get_current_user, get_meeting_for_member
 from app.database.session import get_db
@@ -115,6 +117,30 @@ def get_meeting(
     return MeetingDetail(**base.model_dump(), audio_url=meeting.audio_url, failure_reason=meeting.failure_reason)
 
 
+@router.get("/{meeting_id}/audio")
+def stream_meeting_audio(
+    meeting_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from fastapi.responses import FileResponse, RedirectResponse
+    import mimetypes
+
+    meeting = get_meeting_for_member(meeting_id, current_user, db)
+    if not meeting.audio_url:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No audio file recorded for this meeting")
+
+    if meeting.audio_url.startswith("local://"):
+        from app.services.storage import resolve_local_path
+        local_path = resolve_local_path(meeting.audio_url)
+        if not local_path.exists():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audio file not found on disk")
+        mime_type, _ = mimetypes.guess_type(str(local_path))
+        return FileResponse(local_path, media_type=mime_type or "audio/mpeg", filename=local_path.name)
+    else:
+        return RedirectResponse(meeting.audio_url)
+
+
 @router.delete("/{meeting_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_meeting(
     meeting_id: uuid.UUID,
@@ -122,13 +148,57 @@ def delete_meeting(
     db: Session = Depends(get_db),
 ) -> None:
     meeting = get_meeting_for_member(meeting_id, current_user, db)
+    if meeting.audio_url and meeting.audio_url.startswith("local://"):
+        try:
+            from app.services.storage import resolve_local_path
+            path = resolve_local_path(meeting.audio_url)
+            if path.exists():
+                path.unlink()
+        except Exception:
+            pass
     db.delete(meeting)
     db.commit()
+
+
+class MeetingUpdateRequest(BaseModel):
+    title: str | None = None
+
+
+@router.patch("/{meeting_id}", response_model=MeetingDetail)
+def update_meeting(
+    meeting_id: uuid.UUID,
+    payload: MeetingUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MeetingDetail:
+    meeting = get_meeting_for_member(meeting_id, current_user, db)
+    if payload.title is not None and payload.title.strip():
+        meeting.title = payload.title.strip()
+        db.commit()
+        db.refresh(meeting)
+    base = _to_list_item(meeting)
+    return MeetingDetail(**base.model_dump(), audio_url=meeting.audio_url, failure_reason=meeting.failure_reason)
+
+
+@router.post("/{meeting_id}/retry", response_model=MeetingCreateResponse)
+def retry_meeting_processing(
+    meeting_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Meeting:
+    meeting = get_meeting_for_member(meeting_id, current_user, db)
+    meeting.status = MeetingStatus.queued
+    meeting.failure_reason = None
+    db.commit()
+    db.refresh(meeting)
+    process_meeting.delay(str(meeting.id))
+    return meeting
 
 
 @router.get("/{meeting_id}/transcript", response_model=list[TranscriptSegmentOut])
 def get_transcript(
     meeting_id: uuid.UUID,
+
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[TranscriptSegmentOut]:
