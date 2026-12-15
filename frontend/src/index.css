@@ -825,6 +825,46 @@ input::placeholder {
   color: #ffffff !important;
 }
 
+/* huddleup dashboard preview: light editorial product surface */
+#dashboard-preview [class*="bg-[#111113]"],
+#dashboard-preview [class*="bg-[#18181b]"],
+#dashboard-preview [class*="bg-[#09090B]"] {
+  background-color: #fffaf2 !important;
+}
+
+#dashboard-preview [class*="border-[#27272A]"],
+#dashboard-preview [class*="border-[#8B5CF6]"],
+#dashboard-preview [class*="border-white"] {
+  border-color: rgba(23, 23, 19, 0.10) !important;
+}
+
+#dashboard-preview [class*="text-[#FAFAFA]"],
+#dashboard-preview [class*="text-white"] {
+  color: #171713 !important;
+}
+
+#dashboard-preview [class*="text-slate-400"],
+#dashboard-preview [class*="text-slate-500"],
+#dashboard-preview [class*="text-slate-300"] {
+  color: #77766f !important;
+}
+
+#dashboard-preview [class*="bg-[#8B5CF6]"] {
+  background-color: #171713 !important;
+  color: #fffaf2 !important;
+}
+
+#dashboard-preview [class*="text-[#8B5CF6]"] {
+  color: #e56f4a !important;
+}
+
+#dashboard-preview [class*="from-[#8B5CF6]"],
+#dashboard-preview [class*="to-[#3B82F6]"] {
+  --tw-gradient-from: #f3f1eb var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: #fffaf2 var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
 /* Print Styles for PDF & Summary Export */
 @media print {
   body {

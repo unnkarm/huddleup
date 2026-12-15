@@ -164,8 +164,8 @@ export const DashboardPreview: React.FC = () => {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111113] border border-[#27272A] text-[#8B5CF6] text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#fffaf2] border border-[#171713]/10 text-[#686960] text-xs font-semibold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-[#e56f4a]" />
             <span>Linear & Notion Hybrid Workspace</span>
           </div>
 
@@ -179,10 +179,10 @@ export const DashboardPreview: React.FC = () => {
         </div>
 
         {/* 3-Panel Workspace Container */}
-        <div className="rounded-2xl bg-[#111113] border border-[#27272A] shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
+        <div className="rounded-2xl bg-[#fffaf2] border border-[#171713]/10 shadow-[0_24px_70px_rgba(23,23,19,0.10)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
           
           {/* PANEL 1: LEFT SIDEBAR NAVIGATION (Col Span 3) */}
-          <div className="lg:col-span-3 border-r border-[#27272A] bg-[#09090B] p-4 flex flex-col justify-between">
+          <div className="lg:col-span-3 border-r border-[#171713]/10 bg-[#f3f1eb] p-4 flex flex-col justify-between">
             <div className="space-y-6">
               
               {/* Brand Header */}

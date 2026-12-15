@@ -13,6 +13,7 @@ from google.genai.errors import ClientError
 
 from app.core.config import settings
 from app.core.rate_limiter import RateLimitError, gemini_rate_limiter
+from app.models.transcript import EMBEDDING_DIM
 
 logger = logging.getLogger(__name__)
 
@@ -127,7 +128,10 @@ def embed_text(text: str, task_type: str = "RETRIEVAL_DOCUMENT") -> list[float]:
         response = client.models.embed_content(
             model=settings.GEMINI_EMBEDDING_MODEL,
             contents=[text],
-            config=types.EmbedContentConfig(task_type=task_type),
+            config=types.EmbedContentConfig(
+                task_type=task_type,
+                output_dimensionality=EMBEDDING_DIM,
+            ),
         )
         return list(response.embeddings[0].values)
     except Exception as exc:
@@ -159,7 +163,10 @@ def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT", max_ret
                 response = client.models.embed_content(
                     model=settings.GEMINI_EMBEDDING_MODEL,
                     contents=chunk,
-                    config=types.EmbedContentConfig(task_type=task_type),
+                    config=types.EmbedContentConfig(
+                        task_type=task_type,
+                        output_dimensionality=EMBEDDING_DIM,
+                    ),
                 )
                 all_embeddings.extend([list(e.values) for e in response.embeddings])
                 success = True

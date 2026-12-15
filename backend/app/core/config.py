@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     CLERK_SECRET_KEY: str = ""
     CLERK_JWKS_URL: str = ""
     CLERK_ISSUER_URL: str = ""
+    # Only enable for offline local dev when Clerk JWKS is unavailable
+    ALLOW_UNVERIFIED_JWT: bool = False
 
 
     # Gemini & AI Configuration (Configurable Quotas & Models)

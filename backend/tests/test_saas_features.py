@@ -54,13 +54,14 @@ except ModuleNotFoundError:
 
 from app.api.deps import get_current_user  # noqa: E402
 from app.core.config import settings  # noqa: E402
+from app.core.security import verify_clerk_token  # noqa: E402
 from app.database.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.meeting import Meeting, MeetingParticipant, MeetingStatus, MeetingSummary  # noqa: E402
 from app.models.task import TaskPriority, TaskStatus  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.models.workspace import PlanTier, Workspace, WorkspaceMember, WorkspaceRole  # noqa: E402
-from app.services import plans, storage  # noqa: E402
+from app.services import gemini_client, plans, storage  # noqa: E402
 from app.services.billing_service import (  # noqa: E402
     handle_stripe_webhook_event,
     serialize_plans,
@@ -293,3 +294,64 @@ def test_api_routes_plans_share_invite_and_zoom_webhook(monkeypatch):
         join_db.add.assert_called_once()
     finally:
         app.dependency_overrides.clear()
+
+
+def test_gemini_embeddings_request_768_dimensions(monkeypatch):
+    captured_configs = []
+
+    class _FakeEmb:
+        def __init__(self, vals):
+            self.values = vals
+
+    class _FakeResp:
+        def __init__(self, count):
+            self.embeddings = [_FakeEmb([0.1] * 768) for _ in range(count)]
+
+    class _FakeModels:
+        def embed_content(self, model, contents, config):
+            captured_configs.append((model, config))
+            return _FakeResp(len(contents))
+
+    fake_client = SimpleNamespace(models=_FakeModels())
+    monkeypatch.setattr(settings, "USE_LOCAL_EMBEDDINGS", False)
+    monkeypatch.setattr(gemini_client, "get_client", lambda: fake_client)
+    monkeypatch.setattr(gemini_client.gemini_rate_limiter, "acquire", lambda timeout=30.0: True)
+
+    vec = gemini_client.embed_text("hello world")
+    assert len(vec) == 768
+    vecs = gemini_client.embed_texts(["one", "two"])
+    assert len(vecs) == 2
+    assert all(len(v) == 768 for v in vecs)
+    assert len(captured_configs) == 2
+    for _, cfg in captured_configs:
+        assert cfg.output_dimensionality == 768
+
+
+def test_verify_clerk_token_rejects_unverified_by_default(monkeypatch):
+    import base64
+
+    header = base64.urlsafe_b64encode(b'{"alg":"RS256","typ":"JWT"}').decode().rstrip("=")
+    payload = base64.urlsafe_b64encode(b'{"sub":"user_123"}').decode().rstrip("=")
+    forged_token = f"{header}.{payload}.fakesig"
+
+    # When JWKS is configured and verification fails, must reject (no unverified fallback)
+    monkeypatch.setattr(settings, "CLERK_JWKS_URL", "https://example.clerk.accounts.dev/.well-known/jwks.json")
+    monkeypatch.setattr(settings, "CLERK_ISSUER_URL", "https://example.clerk.accounts.dev")
+    monkeypatch.setattr(settings, "ALLOW_UNVERIFIED_JWT", True)
+    bad_jwk_client = MagicMock()
+    bad_jwk_client.get_signing_key_from_jwt.side_effect = RuntimeError("bad sig")
+    monkeypatch.setattr("app.core.security.get_jwk_client", lambda: bad_jwk_client)
+    assert verify_clerk_token(forged_token) is None
+
+    # When JWKS is not configured and ALLOW_UNVERIFIED_JWT is false, must reject
+    monkeypatch.setattr(settings, "CLERK_JWKS_URL", "")
+    monkeypatch.setattr(settings, "CLERK_ISSUER_URL", "")
+    monkeypatch.setattr(settings, "ALLOW_UNVERIFIED_JWT", False)
+    assert verify_clerk_token(forged_token) is None
+
+    # Explicit offline dev override works only when JWKS is unconfigured
+    monkeypatch.setattr(settings, "ALLOW_UNVERIFIED_JWT", True)
+    decoded = verify_clerk_token(forged_token)
+    assert decoded is not None
+    assert decoded["sub"] == "user_123"
+
