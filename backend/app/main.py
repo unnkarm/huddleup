@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 import app.models  # noqa: F401  (registers all models on Base.metadata)
-from app.api.routes import auth, chat, integrations, meetings, search, tasks, users, workspaces
+from app.api.routes import auth, billing, chat, integrations, meetings, search, tasks, users, workspaces
 from app.core.config import settings
 
 from app.database.base import Base
@@ -57,6 +57,7 @@ async def global_exception_handler(request: Request, exc: Exception):
     return response
 
 app.include_router(auth.router)
+app.include_router(billing.router)
 app.include_router(users.router)
 app.include_router(workspaces.router)
 app.include_router(meetings.router)
@@ -85,6 +86,45 @@ def on_startup() -> None:
                     END IF;
                     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'avatar_url') THEN
                         ALTER TABLE users ADD COLUMN avatar_url VARCHAR(1024);
+                    END IF;
+                END IF;
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'workspaces') THEN
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'plan_tier') THEN
+                        ALTER TABLE workspaces ADD COLUMN plan_tier VARCHAR(32) NOT NULL DEFAULT 'free';
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'stripe_customer_id') THEN
+                        ALTER TABLE workspaces ADD COLUMN stripe_customer_id VARCHAR(255);
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'stripe_subscription_id') THEN
+                        ALTER TABLE workspaces ADD COLUMN stripe_subscription_id VARCHAR(255);
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'subscription_status') THEN
+                        ALTER TABLE workspaces ADD COLUMN subscription_status VARCHAR(32) NOT NULL DEFAULT 'active';
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'monthly_minutes_used') THEN
+                        ALTER TABLE workspaces ADD COLUMN monthly_minutes_used INTEGER NOT NULL DEFAULT 0;
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'monthly_minutes_limit') THEN
+                        ALTER TABLE workspaces ADD COLUMN monthly_minutes_limit INTEGER NOT NULL DEFAULT 180;
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'max_members') THEN
+                        ALTER TABLE workspaces ADD COLUMN max_members INTEGER NOT NULL DEFAULT 5;
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'billing_cycle_reset_at') THEN
+                        ALTER TABLE workspaces ADD COLUMN billing_cycle_reset_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'workspaces' AND column_name = 'invite_code') THEN
+                        ALTER TABLE workspaces ADD COLUMN invite_code VARCHAR(64);
+                        CREATE UNIQUE INDEX IF NOT EXISTS ix_workspaces_invite_code ON workspaces (invite_code);
+                    END IF;
+                END IF;
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'meetings') THEN
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'meetings' AND column_name = 'share_token') THEN
+                        ALTER TABLE meetings ADD COLUMN share_token VARCHAR(64);
+                        CREATE UNIQUE INDEX IF NOT EXISTS ix_meetings_share_token ON meetings (share_token);
+                    END IF;
+                    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'meetings' AND column_name = 'is_sample') THEN
+                        ALTER TABLE meetings ADD COLUMN is_sample BOOLEAN NOT NULL DEFAULT FALSE;
                     END IF;
                 END IF;
             END $$;

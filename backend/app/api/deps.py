@@ -143,6 +143,22 @@ def get_current_user(
             avatar_url=avatar_url,
         )
         db.add(new_user)
+        db.flush()
+
+        # Instant onboarding: create starter workspace + preloaded sample meeting
+        first_name = (name or "").split()[0] if name else ""
+        ws_name = f"{first_name}'s Workspace" if first_name else "My Team Workspace"
+        starter_ws = Workspace(name=ws_name, owner_id=new_user.id)
+        db.add(starter_ws)
+        db.flush()
+
+        db.add(WorkspaceMember(workspace_id=starter_ws.id, user_id=new_user.id, role=WorkspaceRole.owner))
+        try:
+            from app.services.sample_meeting import create_sample_meeting_for_workspace
+            create_sample_meeting_for_workspace(db, starter_ws.id, new_user)
+        except Exception as sample_err:
+            logger.warning("Sample meeting seed skipped: %s", sample_err)
+
         db.commit()
         db.refresh(new_user)
         return new_user

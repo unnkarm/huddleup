@@ -102,7 +102,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-slate-100 font-sans selection:bg-[#8B5CF6]/30 selection:text-white antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#11110f] text-[#f7f3ea] font-sans selection:bg-[#e56f4a]/30 selection:text-white antialiased overflow-x-hidden">
       
       {/* Top Navbar */}
       <Navbar

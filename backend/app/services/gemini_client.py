@@ -125,7 +125,7 @@ def embed_text(text: str, task_type: str = "RETRIEVAL_DOCUMENT") -> list[float]:
     try:
         gemini_rate_limiter.acquire(timeout=30.0)
         response = client.models.embed_content(
-            model=settings.GEMINI_TEXT_MODEL,
+            model=settings.GEMINI_EMBEDDING_MODEL,
             contents=[text],
             config=types.EmbedContentConfig(task_type=task_type),
         )
@@ -157,7 +157,7 @@ def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT", max_ret
             try:
                 gemini_rate_limiter.acquire(timeout=30.0)
                 response = client.models.embed_content(
-                    model=settings.GEMINI_TEXT_MODEL,
+                    model=settings.GEMINI_EMBEDDING_MODEL,
                     contents=chunk,
                     config=types.EmbedContentConfig(task_type=task_type),
                 )
