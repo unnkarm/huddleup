@@ -1,12 +1,11 @@
 import React from 'react';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface HeroProps {
   onOpenGetStarted: () => void;
-  onOpenWatchDemo: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenGetStarted, onOpenWatchDemo }) => {
+export const Hero: React.FC<HeroProps> = ({ onOpenGetStarted }) => {
   return (
     <section className="relative min-h-[620px] overflow-hidden bg-[#fbfaf7]">
       <div className="grid min-h-[620px] grid-cols-1 lg:grid-cols-[48%_52%]">
@@ -27,17 +26,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenGetStarted, onOpenWatchDemo })
                 Try sample workspace free
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <button
-                onClick={onOpenWatchDemo}
-                className="inline-flex h-12 items-center justify-center gap-3 rounded-full border border-white/15 px-6 text-sm font-semibold text-[#f7f3ea] transition-colors hover:border-white/35 cursor-pointer"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e56f4a]">
-                  <Play className="ml-0.5 h-3 w-3 fill-current" />
-                </span>
-                Watch demo
-              </button>
             </div>
-            <p className="mt-5 text-sm text-[#8f897d]">Free for clubs & indie teams · Sample meeting preloaded · 2-minute setup</p>
           </div>
         </div>
 

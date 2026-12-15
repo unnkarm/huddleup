@@ -5,7 +5,6 @@ import { SignedIn, SignedOut, UserButton } from '@clerk/clerk-react';
 
 interface NavbarProps {
   onOpenGetStarted: () => void;
-  onOpenWatchDemo: () => void;
   onOpenPricing: () => void;
   onOpenDocs: () => void;
   onOpenAbout: () => void;
@@ -42,40 +41,40 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#d7d0c4]">
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5c3d2e]">
           <button
             onClick={onOpenFeaturesModal}
-            className="hover:text-white transition-all cursor-pointer"
+            className="hover:text-[#2b1810] transition-all cursor-pointer"
           >
             Features
           </button>
           <button
             onClick={() => scrollTo('how-it-works')}
-            className="hover:text-white transition-all cursor-pointer"
+            className="hover:text-[#2b1810] transition-all cursor-pointer"
           >
             How it Works
           </button>
           <button
             onClick={onLaunchApp}
-            className="hover:text-white transition-all flex items-center gap-2 cursor-pointer"
+            className="hover:text-[#2b1810] transition-all flex items-center gap-2 cursor-pointer"
           >
             <span>Workspace</span>
           </button>
           <button
             onClick={onOpenPricing}
-            className="hover:text-white transition-all flex items-center gap-1.5 cursor-pointer"
+            className="hover:text-[#2b1810] transition-all flex items-center gap-1.5 cursor-pointer"
           >
             Pricing
           </button>
           <button
             onClick={onOpenDocs}
-            className="hover:text-white transition-all cursor-pointer"
+            className="hover:text-[#2b1810] transition-all cursor-pointer"
           >
             Docs
           </button>
           <button
             onClick={onOpenAbout}
-            className="hover:text-white transition-all cursor-pointer"
+            className="hover:text-[#2b1810] transition-all cursor-pointer"
           >
             About
           </button>
@@ -88,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <SignedOut>
                 <button
                   onClick={onOpenAuth}
-                  className="text-sm font-semibold text-[#d7d0c4] hover:text-white px-3 py-2 transition-colors cursor-pointer"
+                  className="text-sm font-semibold text-[#5c3d2e] hover:text-[#2b1810] px-3 py-2 transition-colors cursor-pointer"
                 >
                   Sign In
                 </button>
@@ -100,7 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenAuth}
-              className="text-sm font-semibold text-[#d7d0c4] hover:text-white px-3 py-2 transition-colors cursor-pointer"
+              className="text-sm font-semibold text-[#5c3d2e] hover:text-[#2b1810] px-3 py-2 transition-colors cursor-pointer"
             >
               Sign In
             </button>

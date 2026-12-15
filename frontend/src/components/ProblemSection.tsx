@@ -41,7 +41,7 @@ export const ProblemSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Big Statement Header */}
         <div className="text-center max-w-4xl mx-auto space-y-4 mb-16">
-          <h2 className="text-4xl sm:text-5xl font-editorial font-medium text-[#171713] tracking-tight leading-[1.02]">
+          <h2 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-editorial font-medium text-[#171713] tracking-tight leading-[1.02]">
             Meetings shouldn&apos;t disappear after they end.
           </h2>
 
@@ -61,15 +61,15 @@ export const ProblemSection: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="p-3 rounded-xl bg-[#f3f1eb] border border-[#171713]/10 group-hover:border-[#e56f4a]/60 transition-transform">
-                      <Icon className="w-5 h-5 text-[#e56f4a]" />
+                    <span className="inline-flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <Icon className="w-9 h-9 text-[#3d251a]" strokeWidth={1.75} />
                     </span>
                     <span className="text-xs font-mono font-bold text-slate-500">
                       0{idx + 1}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-medium text-[#171713] mb-1">
+                  <h3 className="text-2xl sm:text-[1.7rem] font-semibold text-[#171713] leading-tight mb-1.5">
                     {st.title}
                   </h3>
 
@@ -84,7 +84,7 @@ export const ProblemSection: React.FC = () => {
 
                 <div className="pt-5 mt-5 border-t border-[#171713]/10 flex items-center justify-between text-[11px] text-[#77766f]">
                   <span>Automated Workflow</span>
-                  <Icon className="w-4 h-4 text-[#8B5CF6] group-hover:translate-x-1 transition-transform" />
+                  <Icon className="w-4 h-4 text-[#3d251a] group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
             );

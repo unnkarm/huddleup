@@ -24,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
           {/* Brand Info */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <img src="/huddleup-logo.svg" alt="huddleup" className="h-8 w-auto" />
+              <img src="/huddleup-logo-white.svg" alt="huddleup" className="h-8 w-auto" />
             </div>
 
             <p className="text-slate-400 max-w-sm leading-relaxed">
