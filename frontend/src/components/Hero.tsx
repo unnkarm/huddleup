@@ -37,10 +37,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenGetStarted }) => {
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#11110f]/45 via-transparent to-transparent lg:from-[#11110f]/70" />
-          <div className="absolute bottom-6 right-6 hidden max-w-[260px] rounded-2xl border border-white/15 bg-[#11110f]/85 p-4 text-[#f7f3ea] backdrop-blur-md sm:block">
-            <p className="text-xs uppercase tracking-[0.18em] text-[#aaa397]">Next step</p>
-            <p className="mt-2 text-sm leading-6">Sarah to share the launch checklist by Friday.</p>
-          </div>
         </div>
       </div>
     </section>

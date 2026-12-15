@@ -2,6 +2,44 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap');
 
+.workflow-line {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(23, 23, 19, 0.28) 0,
+    rgba(23, 23, 19, 0.28) 7px,
+    transparent 7px,
+    transparent 12px
+  );
+  animation: workflow-flow 1.2s linear infinite;
+}
+
+.workflow-node::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(229, 111, 74, 0.16);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.workflow-node:hover::after {
+  opacity: 1;
+  animation: workflow-pulse 1.8s ease-out infinite;
+}
+
+@keyframes workflow-flow {
+  to {
+    background-position: 12px 0;
+  }
+}
+
+@keyframes workflow-pulse {
+  0% { transform: scale(0.88); opacity: 0.7; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+
 @layer base {
   body {
     background-color: #fbfaf7;
