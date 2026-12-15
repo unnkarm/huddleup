@@ -30,8 +30,9 @@ class Settings(BaseSettings):
 
     # Gemini & AI Configuration (Configurable Quotas & Models)
     GEMINI_API_KEY: str = ""
-    GEMINI_TEXT_MODEL: str = "gemini-3.5-flash"
-    GEMINI_AUDIO_MODEL: str = "gemini-3.5-flash"
+    GEMINI_TEXT_MODEL: str = "gemini-2.5-flash"
+    GEMINI_AUDIO_MODEL: str = "gemini-2.5-flash"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3-flash-preview"
     # Dedicated embedding model - embed_content requires an embedding-family model,
     # NOT a chat/generation model like GEMINI_TEXT_MODEL.
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
