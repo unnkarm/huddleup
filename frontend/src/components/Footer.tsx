@@ -57,7 +57,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
               <li>
                 <button onClick={onOpenPricing} className="hover:text-white transition-colors flex items-center gap-1 cursor-pointer">
                   <span>Pricing</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-slate-300 font-mono">Soon</span>
                 </button>
               </li>
             </ul>
@@ -86,9 +85,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
           <div className="md:col-span-2 space-y-3">
             <div className="font-bold text-[#FAFAFA] text-xs uppercase tracking-wider">Security</div>
             <ul className="space-y-2 text-slate-400">
-              <li>SOC2 Type II Certified</li>
-              <li>256-bit AES Encryption</li>
-              <li>GDPR Compliant</li>
+              <li>Tenant-Isolated Workspaces</li>
+              <li>Encrypted OAuth & Webhooks</li>
+              <li>Clerk JWT Auth</li>
             </ul>
           </div>
 

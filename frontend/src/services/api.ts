@@ -7,10 +7,12 @@ import {
   ApiMeetingListItem,
   ApiMeetingSummary,
   ApiNotification,
+  ApiPlanSpec,
   ApiSearchResponse,
   ApiTask,
   ApiTranscriptSegment,
   ApiWorkspace,
+  ApiWorkspaceBilling,
   ApiWorkspaceMember,
   TaskPriority,
   TaskStatus,
@@ -206,6 +208,20 @@ export function useSearch(query: string, workspaceId?: string | null, getToken?:
   );
 }
 
+export function useWorkspaceBilling(workspaceId?: string | null, getToken?: () => Promise<string | null>) {
+  return useSWR<ApiWorkspaceBilling>(
+    workspaceId ? `/api/v1/billing/workspace/${workspaceId}` : null,
+    createTokenFetcher(getToken),
+    { revalidateOnFocus: true }
+  );
+}
+
+export function useBillingPlans() {
+  return useSWR<ApiPlanSpec[]>('/api/v1/billing/plans', (url: string) => apiFetch<ApiPlanSpec[]>(url), {
+    revalidateOnFocus: false,
+  });
+}
+
 // Mutation Operations
 
 export async function uploadMeetingAudio(
@@ -214,6 +230,49 @@ export async function uploadMeetingAudio(
   file: File,
   getToken?: () => Promise<string | null>
 ): Promise<{ id: string; title: string; status: string }> {
+  // Try direct-to-S3/R2 presigned upload first; fall back to multipart upload when running local storage.
+  try {
+    const presigned = await apiFetch<{
+      backend: 's3' | 'local';
+      meeting_id: string | null;
+      upload_url: string;
+      method: string;
+    }>(
+      '/api/v1/meetings/upload-url',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          workspace_id: workspaceId,
+          title,
+          filename: file.name,
+          content_type: file.type || 'audio/mpeg',
+        }),
+      },
+      getToken
+    );
+
+    if (presigned.backend === 's3' && presigned.upload_url && presigned.meeting_id) {
+      const putRes = await fetch(presigned.upload_url, {
+        method: presigned.method || 'PUT',
+        headers: { 'Content-Type': file.type || 'audio/mpeg' },
+        body: file,
+      });
+      if (!putRes.ok) {
+        throw new Error(`Direct object-storage upload failed (${putRes.status})`);
+      }
+      return apiFetch<{ id: string; title: string; status: string }>(
+        `/api/v1/meetings/${presigned.meeting_id}/confirm-upload`,
+        { method: 'POST' },
+        getToken
+      );
+    }
+  } catch (err: any) {
+    // Re-throw quota/auth errors immediately instead of silently retrying multipart
+    if (err?.message && (err.message.includes('limit') || err.message.includes('Not a member'))) {
+      throw err;
+    }
+  }
+
   const formData = new FormData();
   formData.append('workspace_id', workspaceId);
   formData.append('title', title);
@@ -527,6 +586,115 @@ export async function importZoomRecordingApi(
     },
     getToken
   );
+}
+
+// --- SaaS Billing, Share Links & 1-Click Invite Links ---
+
+export async function createBillingCheckoutApi(
+  workspaceId: string,
+  planTier: 'startup' | 'pro',
+  interval: 'monthly' | 'annual' = 'annual',
+  getToken?: () => Promise<string | null>
+): Promise<{ checkout_url: string; session_id: string }> {
+  return apiFetch<{ checkout_url: string; session_id: string }>(
+    '/api/v1/billing/checkout',
+    {
+      method: 'POST',
+      body: JSON.stringify({ workspace_id: workspaceId, plan_tier: planTier, interval }),
+    },
+    getToken
+  );
+}
+
+export async function createBillingPortalApi(
+  workspaceId: string,
+  getToken?: () => Promise<string | null>
+): Promise<{ portal_url: string }> {
+  return apiFetch<{ portal_url: string }>(
+    '/api/v1/billing/portal',
+    {
+      method: 'POST',
+      body: JSON.stringify({ workspace_id: workspaceId }),
+    },
+    getToken
+  );
+}
+
+export async function getOrRotateInviteLinkApi(
+  workspaceId: string,
+  rotate = false,
+  getToken?: () => Promise<string | null>
+): Promise<{ invite_code: string; invite_url: string }> {
+  return apiFetch<{ invite_code: string; invite_url: string }>(
+    `/api/v1/workspaces/${workspaceId}/invite-link?rotate=${rotate}`,
+    { method: 'POST' },
+    getToken
+  );
+}
+
+export async function joinWorkspaceByCodeApi(
+  inviteCode: string,
+  getToken?: () => Promise<string | null>
+): Promise<ApiWorkspace> {
+  return apiFetch<ApiWorkspace>(
+    `/api/v1/workspaces/join/${encodeURIComponent(inviteCode)}`,
+    { method: 'POST' },
+    getToken
+  );
+}
+
+export async function createMeetingShareLinkApi(
+  meetingId: string,
+  getToken?: () => Promise<string | null>
+): Promise<{ share_token: string; share_url: string }> {
+  return apiFetch<{ share_token: string; share_url: string }>(
+    `/api/v1/meetings/${meetingId}/share`,
+    { method: 'POST' },
+    getToken
+  );
+}
+
+export async function revokeMeetingShareLinkApi(
+  meetingId: string,
+  getToken?: () => Promise<string | null>
+): Promise<void> {
+  await apiFetch<void>(
+    `/api/v1/meetings/${meetingId}/share`,
+    { method: 'DELETE' },
+    getToken
+  );
+}
+
+export interface SharedMeetingPayload {
+  id: string;
+  title: string;
+  duration_seconds: number | null;
+  created_at: string | null;
+  participants: Array<{ name: string; role?: string | null }>;
+  summary: {
+    overview: string | null;
+    key_takeaways: string[];
+    next_steps: string[];
+  } | null;
+  decisions: Array<{
+    id: string;
+    topic: string;
+    outcome: string;
+    transcript_timestamp?: string | null;
+  }>;
+  tasks: Array<{
+    id: string;
+    title: string;
+    assignee_name?: string | null;
+    due_date?: string | null;
+    priority: TaskPriority;
+    status: TaskStatus;
+    transcript_timestamp?: string | null;
+  }>;
+}
+
+export async function fetchSharedMeetingApi(shareToken: string): Promise<SharedMeetingPayload> {
+  return apiFetch<SharedMeetingPayload>(`/api/v1/meetings/shared/${encodeURIComponent(shareToken)}`);
 }
 
 

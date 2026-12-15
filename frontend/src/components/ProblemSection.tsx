@@ -5,33 +5,33 @@ export const ProblemSection: React.FC = () => {
   const steps = [
     {
       emoji: '🎙️',
-      title: 'Record',
-      subtitle: 'Upload your meeting.',
-      description: 'Sync live from Zoom, Google Meet, Teams, or drag & drop raw MP3/MP4 audio recordings.',
+      title: 'Capture',
+      subtitle: 'Drop a call or auto-import.',
+      description: 'Upload Zoom, Google Meet, or Discord recordings—or connect Zoom OAuth for automatic cloud import.',
       icon: Mic,
       glow: 'hover:border-[#8B5CF6]/50 hover:shadow-[#8B5CF6]/10'
     },
     {
       emoji: '🤖',
-      title: 'Understand',
-      subtitle: 'AI listens.',
-      description: 'Whisper HD diarization accurately recognizes speakers, cancels noise, and identifies key moments.',
+      title: 'Diarize',
+      subtitle: 'Every speaker & timestamp.',
+      description: 'Gemini audio transcription labels speakers cleanly and indexes every moment for instant semantic search.',
       icon: Bot,
       glow: 'hover:border-[#3B82F6]/50 hover:shadow-[#3B82F6]/10'
     },
     {
       emoji: '✅',
-      title: 'Organize',
-      subtitle: 'Tasks appear automatically.',
-      description: 'Extracts explicit commitments, assigns responsible owners, and tags realistic deadlines.',
+      title: 'Decide & Assign',
+      subtitle: 'Tasks & decisions appear.',
+      description: 'Extracts consensus decisions and explicit action items straight into your workspace Kanban board.',
       icon: CheckSquare,
       glow: 'hover:border-emerald-500/50 hover:shadow-emerald-500/10'
     },
     {
       emoji: '🚀',
-      title: 'Execute',
-      subtitle: 'Everyone knows what to do.',
-      description: 'Automated sync pushes tickets straight to Linear, Jira, Notion, and Slack channels.',
+      title: 'Broadcast',
+      subtitle: 'Everyone stays in sync.',
+      description: 'Pushes crisp meeting digests to your Discord channel and lets teammates share read-only summary links.',
       icon: Rocket,
       glow: 'hover:border-purple-500/50 hover:shadow-purple-500/10'
     }
@@ -43,11 +43,10 @@ export const ProblemSection: React.FC = () => {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#8B5CF6]/10 blur-[150px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
         {/* Big Statement Header */}
         <div className="text-center max-w-4xl mx-auto space-y-4 mb-16">
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FAFAFA] tracking-tight leading-tight">
-            Meetings shouldn't disappear after they end.
+            Meetings shouldn&apos;t disappear after they end.
           </h2>
 
           <p className="text-slate-400 text-base sm:text-xl max-w-2xl mx-auto">
@@ -95,9 +94,7 @@ export const ProblemSection: React.FC = () => {
             );
           })}
         </div>
-
       </div>
     </section>
   );
 };
-

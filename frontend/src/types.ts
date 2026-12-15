@@ -63,6 +63,38 @@ export interface ApiWorkspace {
   name: string;
   owner_id: string;
   created_at: string;
+  plan_tier?: 'free' | 'startup' | 'pro';
+  subscription_status?: string;
+  monthly_minutes_used?: number;
+  monthly_minutes_limit?: number;
+  max_members?: number;
+  billing_cycle_reset_at?: string | null;
+  invite_code?: string | null;
+}
+
+export interface ApiPlanSpec {
+  tier: 'free' | 'startup' | 'pro';
+  name: string;
+  tagline: string;
+  monthly_price_usd: number;
+  annual_monthly_price_usd: number;
+  monthly_minutes_limit: number;
+  max_members: number;
+  history_days: number | null;
+  features: string[];
+}
+
+export interface ApiWorkspaceBilling {
+  workspace_id: string;
+  plan_tier: 'free' | 'startup' | 'pro';
+  subscription_status: string;
+  monthly_minutes_used: number;
+  monthly_minutes_limit: number;
+  members_count: number;
+  max_members: number;
+  billing_cycle_reset_at: string | null;
+  has_stripe_customer: boolean;
+  stripe_configured: boolean;
 }
 
 export interface ApiWorkspaceMember {
@@ -90,6 +122,8 @@ export interface ApiMeetingListItem {
   status: MeetingStatus;
   duration_seconds?: number | null;
   created_at: string;
+  is_sample?: boolean;
+  share_token?: string | null;
   participants: Array<{
     name: string;
     avatar_url?: string | null;

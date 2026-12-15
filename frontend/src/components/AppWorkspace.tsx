@@ -49,6 +49,8 @@ import {
   Printer,
   Radio,
   FileCode,
+  Copy,
+  Link2,
 } from 'lucide-react';
 
 import { useUser, useClerk, useAuth } from '@clerk/clerk-react';
@@ -84,9 +86,17 @@ import {
   useWorkspaceIntegrations,
   useNotifications,
   useSearch,
+  useWorkspaceBilling,
+  useBillingPlans,
   uploadMeetingAudio,
   createWorkspaceApi,
   inviteWorkspaceMemberApi,
+  getOrRotateInviteLinkApi,
+  joinWorkspaceByCodeApi,
+  createMeetingShareLinkApi,
+  revokeMeetingShareLinkApi,
+  createBillingCheckoutApi,
+  createBillingPortalApi,
   updateTaskApi,
   createTaskApi,
   deleteTaskApi,
@@ -292,6 +302,40 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
   const { data: integrations, mutate: mutateIntegrations } = useWorkspaceIntegrations(activeWorkspace?.id, getToken);
   const { data: notifications } = useNotifications(getToken);
   const { data: searchResults, isValidating: searchLoading } = useSearch(debouncedSearchQuery, activeWorkspace?.id, getToken);
+  const { data: billingInfo, mutate: mutateBilling } = useWorkspaceBilling(activeWorkspace?.id, getToken);
+  const { data: billingPlans } = useBillingPlans();
+
+  // SaaS Billing, Share Link & Invite Link states
+  const [billingAnnual, setBillingAnnual] = useState(true);
+  const [billingActionLoading, setBillingActionLoading] = useState<string | null>(null);
+  const [shareActionLoading, setShareActionLoading] = useState(false);
+  const [inviteLinkUrl, setInviteLinkUrl] = useState<string | null>(null);
+  const [inviteLinkLoading, setInviteLinkLoading] = useState(false);
+
+  // Auto-join workspace if user arrived via /join/:inviteCode
+  useEffect(() => {
+    const pendingCode = sessionStorage.getItem('meetpilot_pending_invite');
+    if (!pendingCode || !user) return;
+    sessionStorage.removeItem('meetpilot_pending_invite');
+    joinWorkspaceByCodeApi(pendingCode, getToken)
+      .then((joined) => {
+        mutateWorkspaces();
+        setActiveWorkspaceId(joined.id);
+        window.history.replaceState({}, '', '/app');
+        showToast(`Joined workspace "${joined.name}"!`);
+      })
+      .catch((err: any) => {
+        showToast(err?.message || 'Could not join workspace via invite link', 'error');
+      });
+  }, [user, getToken, mutateWorkspaces]);
+
+  useEffect(() => {
+    if (activeWorkspace?.invite_code) {
+      setInviteLinkUrl(`${window.location.origin}/join/${activeWorkspace.invite_code}`);
+    } else {
+      setInviteLinkUrl(null);
+    }
+  }, [activeWorkspace?.id, activeWorkspace?.invite_code]);
 
   // Step C: Third-Party Integrations Modals & Form States
   const [discordModalOpen, setDiscordModalOpen] = useState(false);
@@ -430,6 +474,84 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
       showToast(err.message || 'Failed to invite member. User must register first.', 'error');
     } finally {
       setInviting(false);
+    }
+  };
+
+  const handleCopyInviteLink = async (rotate = false) => {
+    if (!activeWorkspaceId || inviteLinkLoading) return;
+    setInviteLinkLoading(true);
+    try {
+      const res = await getOrRotateInviteLinkApi(activeWorkspaceId, rotate, getToken);
+      const url = `${window.location.origin}/join/${res.invite_code}`;
+      setInviteLinkUrl(url);
+      await mutateWorkspaces();
+      await navigator.clipboard?.writeText(url);
+      showToast(rotate ? 'Rotated & copied new 1-click invite link!' : '1-click invite link copied to clipboard!');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to generate invite link', 'error');
+    } finally {
+      setInviteLinkLoading(false);
+    }
+  };
+
+  const handleShareMeeting = async () => {
+    if (!meetingDetail || shareActionLoading) return;
+    setShareActionLoading(true);
+    try {
+      const res = await createMeetingShareLinkApi(meetingDetail.id, getToken);
+      const shareUrl = `${window.location.origin}/share/${res.share_token}`;
+      await navigator.clipboard?.writeText(shareUrl);
+      await mutateMeetingDetail();
+      showToast('Read-only share link copied to clipboard!');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to create share link', 'error');
+    } finally {
+      setShareActionLoading(false);
+    }
+  };
+
+  const handleRevokeShareMeeting = async () => {
+    if (!meetingDetail || shareActionLoading) return;
+    setShareActionLoading(true);
+    try {
+      await revokeMeetingShareLinkApi(meetingDetail.id, getToken);
+      await mutateMeetingDetail();
+      showToast('Share link revoked.');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to revoke share link', 'error');
+    } finally {
+      setShareActionLoading(false);
+    }
+  };
+
+  const handleStartCheckout = async (planTier: 'startup' | 'pro') => {
+    if (!activeWorkspaceId || billingActionLoading) return;
+    setBillingActionLoading(planTier);
+    try {
+      const res = await createBillingCheckoutApi(
+        activeWorkspaceId,
+        planTier,
+        billingAnnual ? 'annual' : 'monthly',
+        getToken
+      );
+      window.location.href = res.checkout_url;
+    } catch (err: any) {
+      showToast(err?.message || 'Stripe checkout unavailable', 'error');
+    } finally {
+      setBillingActionLoading(null);
+    }
+  };
+
+  const handleOpenBillingPortal = async () => {
+    if (!activeWorkspaceId || billingActionLoading) return;
+    setBillingActionLoading('portal');
+    try {
+      const res = await createBillingPortalApi(activeWorkspaceId, getToken);
+      window.location.href = res.portal_url;
+    } catch (err: any) {
+      showToast(err?.message || 'Could not open billing portal', 'error');
+    } finally {
+      setBillingActionLoading(null);
     }
   };
 
@@ -1223,7 +1345,35 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
             </button>
           </nav>
 
-          <div className="pt-4 border-t border-[#27272A]">
+          <div className="pt-4 border-t border-[#27272A] space-y-3">
+            {billingInfo && (
+              <div
+                onClick={() => {
+                  setActiveTab('settings');
+                  setSettingsTab('billing');
+                }}
+                className="hidden sm:block p-3 rounded-xl bg-[#111113] border border-[#27272A] hover:border-[#8B5CF6]/50 transition-colors cursor-pointer space-y-2"
+              >
+                <div className="flex items-center justify-between text-[10px] font-mono">
+                  <span className="uppercase font-bold text-[#8B5CF6]">{billingInfo.plan_tier} plan</span>
+                  <span className="text-slate-400">
+                    {billingInfo.monthly_minutes_used}/{billingInfo.monthly_minutes_limit}m
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-[#18181b] overflow-hidden">
+                  <div
+                    className="h-full bg-[#8B5CF6] transition-all"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.round((billingInfo.monthly_minutes_used / Math.max(1, billingInfo.monthly_minutes_limit)) * 100)
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
             <button
               onClick={() => setActiveTab('settings')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
@@ -1253,7 +1403,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
                   />
                   <div>
                     <h2 className="text-2xl font-extrabold text-white">
-                      Welcome back, {user?.firstName || 'Pilot'} 👋
+                      Welcome back, {user?.firstName || 'Pilot'}
                     </h2>
                     <p className="text-xs text-slate-400 mt-1">
                       {activeWorkspace?.name} · {completedMeetingsCount} completed meetings · {pendingTasksList.length} pending action items.
@@ -1532,9 +1682,28 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
                       </select>
                     )}
 
-                    {/* Export Meeting Intelligence */}
+                    {/* Export & Share Meeting Intelligence */}
                     {meetingDetail && meetingDetail.status === 'completed' && (
                       <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={handleShareMeeting}
+                          disabled={shareActionLoading}
+                          title="Copy Read-Only Share Link"
+                          className="px-3 py-1.5 rounded-xl bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#c4b5fd] hover:text-white border border-[#8B5CF6]/30 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Share2 className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                          <span className="hidden md:inline">{meetingDetail.share_token ? 'Copy Share Link' : 'Share'}</span>
+                        </button>
+                        {meetingDetail.share_token && (
+                          <button
+                            onClick={handleRevokeShareMeeting}
+                            disabled={shareActionLoading}
+                            title="Revoke Public Share Link"
+                            className="px-2.5 py-1.5 rounded-xl bg-[#18181b] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-[#27272A] text-[11px] font-mono transition-colors cursor-pointer"
+                          >
+                            Revoke
+                          </button>
+                        )}
                         <button
                           onClick={handleExportMarkdown}
                           title="Export Markdown (.md)"
@@ -2345,6 +2514,41 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
                 </button>
               </div>
 
+              {/* 1-Click Invite Link */}
+              <div className="p-5 rounded-2xl bg-[#111113] border border-[#27272A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 text-xs font-bold text-white">
+                    <Link2 className="w-4 h-4 text-[#8B5CF6]" />
+                    <span>1-Click Workspace Invite Link</span>
+                    {billingInfo && (
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-300">
+                        {billingInfo.members_count}/{billingInfo.max_members} seats used
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-400 truncate">
+                    {inviteLinkUrl || 'Generate a shareable link so club or startup teammates can join in one click.'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => handleCopyInviteLink(false)}
+                    disabled={inviteLinkLoading}
+                    className="px-3.5 py-2 rounded-xl bg-[#18181b] hover:bg-[#27272A] border border-[#27272A] text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                    <span>Copy Link</span>
+                  </button>
+                  <button
+                    onClick={() => handleCopyInviteLink(true)}
+                    disabled={inviteLinkLoading}
+                    className="px-3 py-2 rounded-xl bg-[#18181b] hover:bg-[#27272A] border border-[#27272A] text-[11px] font-mono text-slate-300 cursor-pointer"
+                  >
+                    Rotate
+                  </button>
+                </div>
+              </div>
+
               <div className="p-6 rounded-2xl bg-[#111113] border border-[#27272A] space-y-4">
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                   Active Workspace Members ({members?.length || 1})
@@ -2681,6 +2885,20 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
                   </button>
 
                   <button
+                    onClick={() => setSettingsTab('billing')}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-between ${
+                      settingsTab === 'billing' ? 'bg-[#8B5CF6] text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <span>Plan & Billing</span>
+                    {billingInfo && (
+                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/20">
+                        {billingInfo.plan_tier}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
                     onClick={() => setSettingsTab('theme')}
                     className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       settingsTab === 'theme' ? 'bg-[#8B5CF6] text-white' : 'text-slate-400 hover:text-white'
@@ -2765,6 +2983,142 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
                     </div>
                   )}
 
+
+                  {settingsTab === 'billing' && (
+                    <div className="space-y-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-sm font-bold text-white uppercase tracking-wider">Workspace Plan & Usage</h3>
+                          <p className="text-xs text-slate-400 mt-1">
+                            Flat workspace pricing with included teammate seats and monthly AI transcription minutes.
+                          </p>
+                        </div>
+                        {billingInfo?.has_stripe_customer && (
+                          <button
+                            onClick={handleOpenBillingPortal}
+                            disabled={billingActionLoading === 'portal'}
+                            className="px-3.5 py-2 rounded-xl bg-[#18181b] hover:bg-[#27272A] border border-[#27272A] text-xs font-bold text-white cursor-pointer shrink-0"
+                          >
+                            {billingActionLoading === 'portal' ? 'Opening...' : 'Manage Billing'}
+                          </button>
+                        )}
+                      </div>
+
+                      {billingInfo && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-[#18181b] border border-[#27272A] space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-slate-400 font-mono">AI Minutes Used</span>
+                              <span className="text-white font-bold font-mono">
+                                {billingInfo.monthly_minutes_used} / {billingInfo.monthly_minutes_limit} mins
+                              </span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-[#09090B] overflow-hidden">
+                              <div
+                                className="h-full bg-[#8B5CF6]"
+                                style={{
+                                  width: `${Math.min(
+                                    100,
+                                    Math.round(
+                                      (billingInfo.monthly_minutes_used / Math.max(1, billingInfo.monthly_minutes_limit)) * 100
+                                    )
+                                  )}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-[#18181b] border border-[#27272A] space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-slate-400 font-mono">Workspace Seats</span>
+                              <span className="text-white font-bold font-mono">
+                                {billingInfo.members_count} / {billingInfo.max_members} members
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              Active plan: <span className="text-[#8B5CF6] font-bold uppercase">{billingInfo.plan_tier}</span> ({billingInfo.subscription_status})
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between pt-2">
+                        <span className="text-xs font-bold text-white">Upgrade Workspace</span>
+                        <div className="flex items-center gap-2 text-xs">
+                          <button
+                            onClick={() => setBillingAnnual(false)}
+                            className={`px-2.5 py-1 rounded-lg cursor-pointer ${!billingAnnual ? 'bg-[#8B5CF6] text-white' : 'bg-[#18181b] text-slate-400'}`}
+                          >
+                            Monthly
+                          </button>
+                          <button
+                            onClick={() => setBillingAnnual(true)}
+                            className={`px-2.5 py-1 rounded-lg cursor-pointer ${billingAnnual ? 'bg-[#8B5CF6] text-white' : 'bg-[#18181b] text-slate-400'}`}
+                          >
+                            Annual (Save 20%)
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {(billingPlans || []).map((plan) => {
+                          const isCurrent = billingInfo?.plan_tier === plan.tier;
+                          const price = billingAnnual ? plan.annual_monthly_price_usd : plan.monthly_price_usd;
+                          return (
+                            <div
+                              key={plan.tier}
+                              className={`p-4 rounded-xl border flex flex-col justify-between space-y-4 ${
+                                isCurrent
+                                  ? 'bg-[#8B5CF6]/10 border-[#8B5CF6]'
+                                  : 'bg-[#18181b] border-[#27272A]'
+                              }`}
+                            >
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-xs font-bold text-white">{plan.name}</span>
+                                  {isCurrent && (
+                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#8B5CF6] text-white">
+                                      Current
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-2xl font-extrabold text-white">
+                                  ${price}
+                                  <span className="text-[11px] font-normal text-slate-400"> / ws / mo</span>
+                                </div>
+                                <ul className="space-y-1.5 text-[11px] text-slate-300 pt-2 border-t border-white/5">
+                                  {plan.features.slice(0, 3).map((f) => (
+                                    <li key={f} className="flex items-start gap-1.5">
+                                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                      <span>{f}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              {plan.tier === 'free' ? (
+                                <div className="text-[11px] font-mono text-slate-500 text-center py-1.5">
+                                  {isCurrent ? 'Active Free Plan' : 'Included Base Tier'}
+                                </div>
+                              ) : (
+                                <button
+                                  onClick={() => handleStartCheckout(plan.tier as 'startup' | 'pro')}
+                                  disabled={isCurrent || billingActionLoading === plan.tier}
+                                  className="w-full py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7c3aed] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                                >
+                                  {isCurrent
+                                    ? 'Current Plan'
+                                    : billingActionLoading === plan.tier
+                                    ? 'Redirecting...'
+                                    : `Upgrade to ${plan.name}`}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {settingsTab === 'theme' && (
                     <div className="space-y-4">

@@ -12,10 +12,9 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
     {
       id: 0,
       icon: Mic,
-      emoji: "🎙️",
       title: "AI Transcription",
       headline: "Every word becomes searchable.",
-      description: "Whisper-level accuracy speaker diarization that indexes every phrase, technical acronym, and participant contribution instantly.",
+      description: "Gemini speaker diarization indexes every spoken turn, technical term, and participant timestamp so you can jump right to the moment.",
       preview: {
         type: "transcript",
         speaker: "Sarah Chen",
@@ -27,7 +26,6 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
     {
       id: 1,
       icon: FileText,
-      emoji: "📝",
       title: "Smart Summaries",
       headline: "Understand an hour-long meeting in 30 seconds.",
       description: "Structured executive summaries that extract core themes, major decisions, and key takeaways without fluff or filler.",
@@ -41,7 +39,6 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
     {
       id: 2,
       icon: CheckSquare,
-      emoji: "✅",
       title: "Action Items",
       headline: "Automatically extract tasks, owners, and deadlines.",
       description: "Never lose momentum. MeetPilot AI identifies commitments made during discussions and parses who owns what and when it is due.",
@@ -56,7 +53,6 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
     {
       id: 3,
       icon: MessageSquare,
-      emoji: "💬",
       title: "AI Chat",
       headline: "Ask: 'Who owns deployment?' and receive answers instantly.",
       description: "Contextual RAG engine connected directly to your meeting audio. Ask any question in plain language and get citation timestamps.",
@@ -70,7 +66,6 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
     {
       id: 4,
       icon: Database,
-      emoji: "📂",
       title: "Meeting Memory",
       headline: "Every discussion becomes searchable forever.",
       description: "A centralized knowledge base of organizational memory so new team members can search past decisions and onboarding context.",
@@ -109,6 +104,7 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
           <div className="lg:col-span-7 space-y-3">
             {solutions.map((sol, index) => {
               const isSelected = activeCard === index;
+              const Icon = sol.icon;
               return (
                 <div
                   key={sol.id}
@@ -123,7 +119,7 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
                     <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 transition-transform ${
                       isSelected ? 'bg-[#8B5CF6]/20 border border-[#8B5CF6] scale-105' : 'bg-[#18181b] border border-[#27272A]'
                     }`}>
-                      <span>{sol.emoji}</span>
+                      <Icon className="w-5 h-5 text-[#e56f4a]" />
                     </div>
 
                     <div className="flex-1 min-w-0">

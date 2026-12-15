@@ -7,39 +7,39 @@ export const HowItWorks: React.FC = () => {
   const pipelineNodes = [
     {
       title: 'Meeting',
-      desc: 'Live audio or MP4/Zoom sync',
+      desc: 'Audio upload or Zoom auto-import',
       icon: Video,
       badge: 'Input'
     },
     {
       title: 'Transcript',
-      desc: 'Whisper HD speaker diarization',
+      desc: 'Gemini speaker diarization',
       icon: Mic,
-      badge: '0.4s'
+      badge: 'Indexed'
     },
     {
       title: 'Summary',
-      desc: 'Concise executive takeaways',
+      desc: 'Takeaways, decisions & next steps',
       icon: FileText,
       badge: 'AI Digest'
     },
     {
       title: 'Tasks',
-      desc: 'Auto-assigned to Linear & Jira',
+      desc: 'Extracted onto workspace Kanban',
       icon: CheckSquare,
-      badge: 'Extracted'
+      badge: 'Assigned'
     },
     {
-      title: 'Workspace',
-      desc: 'Searchable team memory store',
+      title: 'Memory',
+      desc: 'Timestamp-cited search & chat',
       icon: LayoutDashboard,
-      badge: 'RAG Index'
+      badge: 'Vector Search'
     },
     {
-      title: 'Completed',
-      desc: 'Zero follow-up friction',
+      title: 'Synced',
+      desc: 'Discord digest & share links',
       icon: CheckCircle2,
-      badge: 'Done'
+      badge: 'Shared'
     }
   ];
 

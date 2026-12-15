@@ -67,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenPricing}
             className="hover:text-white transition-all flex items-center gap-1.5 cursor-pointer"
           >
-            Pricing <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/10 text-slate-300 font-mono">Coming Soon</span>
+            Pricing
           </button>
           <button
             onClick={onOpenDocs}

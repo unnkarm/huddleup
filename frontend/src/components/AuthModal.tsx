@@ -28,7 +28,7 @@ export const CLERK_APPEARANCE = {
     colorSuccess: '#10B981',
     colorWarning: '#F59E0B',
     borderRadius: '0.75rem',
-    fontFamily: 'Plus Jakarta Sans, Inter, system-ui, -apple-system, sans-serif',
+    fontFamily: 'Host Grotesk, system-ui, -apple-system, sans-serif',
     fontSize: '0.875rem',
   },
   elements: {

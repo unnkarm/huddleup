@@ -22,10 +22,12 @@ import { AuthModal } from './components/AuthModal';
 import { FeaturesModal } from './components/FeaturesModal';
 import { AppWorkspace } from './components/AppWorkspace';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { SharedMeetingView } from './components/SharedMeetingView';
 
 export default function App() {
   const { isSignedIn } = useUser();
   const [viewMode, setViewMode] = useState<'landing' | 'app'>('landing');
+  const [sharedToken, setSharedToken] = useState<string | null>(null);
 
   const [getStartedOpen, setGetStartedOpen] = useState(false);
   const [watchDemoOpen, setWatchDemoOpen] = useState(false);
@@ -40,16 +42,40 @@ export default function App() {
   // Handle direct URL routes (/sign-up, /sign-in, /app, etc.)
   useEffect(() => {
     const handleRoute = () => {
-      const path = window.location.pathname.toLowerCase();
+      const path = window.location.pathname;
+      const lowerPath = path.toLowerCase();
       const hash = window.location.hash.toLowerCase();
 
-      if (path.includes('sign-up') || path.includes('signup') || path.includes('register') || hash.includes('sign-up')) {
+      if (lowerPath.startsWith('/share/')) {
+        const token = path.slice('/share/'.length).split('/')[0];
+        if (token) {
+          setSharedToken(token);
+          return;
+        }
+      }
+      setSharedToken(null);
+
+      if (lowerPath.startsWith('/join/')) {
+        const code = path.slice('/join/'.length).split('/')[0];
+        if (code) {
+          sessionStorage.setItem('meetpilot_pending_invite', code);
+        }
+        if (isSignedIn) {
+          setViewMode('app');
+        } else {
+          setAuthMode('signup');
+          setAuthOpen(true);
+        }
+        return;
+      }
+
+      if (lowerPath.includes('sign-up') || lowerPath.includes('signup') || lowerPath.includes('register') || hash.includes('sign-up')) {
         setAuthMode('signup');
         setAuthOpen(true);
-      } else if (path.includes('sign-in') || path.includes('signin') || path.includes('login') || hash.includes('sign-in')) {
+      } else if (lowerPath.includes('sign-in') || lowerPath.includes('signin') || lowerPath.includes('login') || hash.includes('sign-in')) {
         setAuthMode('signin');
         setAuthOpen(true);
-      } else if (path.includes('/app') || path.includes('/workspace') || path.includes('/dashboard')) {
+      } else if (lowerPath.includes('/app') || lowerPath.includes('/workspace') || lowerPath.includes('/dashboard')) {
         if (isSignedIn) {
           setViewMode('app');
         } else {
@@ -92,6 +118,18 @@ export default function App() {
     setViewMode('app');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (sharedToken) {
+    return (
+      <SharedMeetingView
+        shareToken={sharedToken}
+        onBackHome={() => {
+          window.history.pushState({}, '', '/');
+          setSharedToken(null);
+        }}
+      />
+    );
+  }
 
   if (viewMode === 'app') {
     return (
