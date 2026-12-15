@@ -9,7 +9,7 @@ from typing import Any
 
 from google import genai
 from google.genai import types
-from google.genai.errors import ClientError
+from google.genai.errors import APIError, ClientError
 
 from app.core.config import settings
 from app.core.rate_limiter import RateLimitError, gemini_rate_limiter
@@ -20,7 +20,10 @@ logger = logging.getLogger(__name__)
 
 @lru_cache
 def get_client() -> genai.Client:
-    return genai.Client(api_key=settings.GEMINI_API_KEY)
+    return genai.Client(
+        api_key=settings.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=120000),
+    )
 
 
 def _extract_retry_delay(err_msg: str, default: float = 15.0) -> float:
@@ -29,6 +32,18 @@ def _extract_retry_delay(err_msg: str, default: float = 15.0) -> float:
     if match:
         return min(float(match.group(1)) + 1.0, 60.0)
     return default
+
+
+def _is_transient_gemini_error(err_text: str) -> bool:
+    upper = err_text.upper()
+    return any(code in upper for code in ("429", "503", "504", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "DEADLINE_EXCEEDED"))
+
+
+def _candidate_model(primary_model: str, attempt: int, max_retries: int) -> str:
+    fallback = (settings.GEMINI_FALLBACK_MODEL or "").strip()
+    if attempt >= max_retries - 1 and fallback and fallback != primary_model:
+        return fallback
+    return primary_model
 
 
 def generate_json(
@@ -48,15 +63,16 @@ def generate_json(
         contents.append(types.Part.from_bytes(data=audio_bytes, mime_type=mime_type or "audio/mpeg"))
     contents.append(prompt)
 
-    model = settings.GEMINI_TEXT_MODEL if audio_path is None else settings.GEMINI_AUDIO_MODEL
+    primary_model = settings.GEMINI_TEXT_MODEL if audio_path is None else settings.GEMINI_AUDIO_MODEL
 
     for attempt in range(max_retries):
+        active_model = _candidate_model(primary_model, attempt, max_retries)
         try:
             # Shared Redis rate limiter check across all distributed Celery workers
             gemini_rate_limiter.acquire(timeout=45.0)
 
             response = client.models.generate_content(
-                model=model,
+                model=active_model,
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
@@ -66,25 +82,26 @@ def generate_json(
                 ),
             )
             return json.loads(response.text)
-        except ClientError as exc:
+        except (ClientError, APIError) as exc:
             err_text = str(exc)
-            if "429" in err_text or "RESOURCE_EXHAUSTED" in err_text:
-                delay = _extract_retry_delay(err_text, default=10.0 * (attempt + 1))
+            if _is_transient_gemini_error(err_text):
+                delay = _extract_retry_delay(err_text, default=5.0 * (attempt + 1))
                 if attempt < max_retries - 1:
                     logger.warning(
-                        "Gemini Rate Limit (429). Throttling for %.1fs before retry %d/%d...",
+                        "Gemini transient error on %s (%s). Retrying in %.1fs (%d/%d)...",
+                        active_model,
+                        err_text[:120],
                         delay,
                         attempt + 1,
                         max_retries,
                     )
                     time.sleep(delay)
                     continue
-                # Raise RateLimitError to trigger Celery exponential backoff with jitter
                 raise RateLimitError(err_text, retry_after=delay) from exc
             raise
         except RateLimitError:
             raise
-        except Exception as exc:
+        except Exception:
             if attempt < max_retries - 1:
                 time.sleep(2.0 * (attempt + 1))
                 continue
@@ -93,19 +110,21 @@ def generate_json(
 
 def generate_text(prompt: str, system_instruction: str | None = None, max_retries: int = 3) -> str:
     client = get_client()
+    primary_model = settings.GEMINI_TEXT_MODEL
     for attempt in range(max_retries):
+        active_model = _candidate_model(primary_model, attempt, max_retries)
         try:
             gemini_rate_limiter.acquire(timeout=45.0)
             response = client.models.generate_content(
-                model=settings.GEMINI_TEXT_MODEL,
+                model=active_model,
                 contents=[prompt],
                 config=types.GenerateContentConfig(system_instruction=system_instruction, temperature=0.3),
             )
             return response.text or ""
-        except ClientError as exc:
+        except (ClientError, APIError) as exc:
             err_text = str(exc)
-            if "429" in err_text or "RESOURCE_EXHAUSTED" in err_text:
-                delay = _extract_retry_delay(err_text, default=10.0 * (attempt + 1))
+            if _is_transient_gemini_error(err_text):
+                delay = _extract_retry_delay(err_text, default=5.0 * (attempt + 1))
                 if attempt < max_retries - 1:
                     time.sleep(delay)
                     continue

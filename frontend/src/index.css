@@ -820,8 +820,14 @@ input::placeholder {
   color: #24231f !important;
 }
 
-.workspace-shell [class*="bg-[#e56f4a]"],
-.workspace-shell [class*="bg-[#8B5CF6]"] {
+.workspace-shell [class*="bg-[#e56f4a]"]:not([class*="bg-[#e56f4a]/"]),
+.workspace-shell [class*="bg-[#e56f4a]"]:not([class*="bg-[#e56f4a]/"]) [class*="text-white"],
+.workspace-shell [class*="bg-[#8B5CF6]"]:not([class*="bg-[#8B5CF6]/"]),
+.workspace-shell [class*="bg-[#8B5CF6]"]:not([class*="bg-[#8B5CF6]/"]) [class*="text-white"],
+.workspace-shell [class*="bg-[#24231f]"]:not([class*="bg-[#24231f]/"]),
+.workspace-shell [class*="bg-[#24231f]"]:not([class*="bg-[#24231f]/"]) [class*="text-white"],
+.workspace-shell [class*="bg-[#11110f]"]:not([class*="bg-[#11110f]/"]),
+.workspace-shell [class*="bg-[#11110f]"]:not([class*="bg-[#11110f]/"]) [class*="text-white"] {
   color: #ffffff !important;
 }
 

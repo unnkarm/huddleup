@@ -1204,7 +1204,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
           {/* Quick Upload Button */}
           <button
             onClick={() => setUploadModalOpen(true)}
-            className="px-4 py-2 rounded-full bg-[#24231f] hover:bg-[#11110f] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+            className="px-4 py-2 rounded-full bg-[#24231f] hover:bg-[#11110f] text-[#fffaf2] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 shadow-sm"
           >
             <Upload className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Upload Audio</span>
