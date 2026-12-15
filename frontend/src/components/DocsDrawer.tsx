@@ -13,9 +13,9 @@ export const DocsDrawer: React.FC<DocsDrawerProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const codeSnippets = {
-    quickstart: `import { MeetPilot } from '@meetpilot/sdk';
+    quickstart: `import { huddleup } from '@huddleup/sdk';
 
-const meetpilot = new MeetPilot({ apiKey: process.env.MEETPILOT_API_KEY });
+const client = new huddleup({ apiKey: process.env.HUDDLEUP_API_KEY });
 
 // Upload and analyze meeting audio file
 const meeting = await meetpilot.meetings.process({
@@ -63,7 +63,7 @@ const transcript = await meetpilot.transcript.search({
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">MeetPilot AI Documentation</h3>
+                <h3 className="text-lg font-bold text-white">huddleup documentation</h3>
                 <p className="text-xs text-slate-400">REST API & Node.js SDK Reference v2.4</p>
               </div>
             </div>

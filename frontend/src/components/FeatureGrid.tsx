@@ -66,12 +66,12 @@ export const FeatureGrid: React.FC = () => {
               </h3>
 
               <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                Whisper HD diarization accurately assigns every spoken sentence to the exact team member with 0.1s timestamp precision.
+                Gemini speaker diarization accurately labels who said what with clickable timestamps for audio playback.
               </p>
             </div>
 
             <div className="pt-4 mt-4 border-t border-[#27272A] text-[11px] font-mono text-slate-500">
-              99.2% Diarization Accuracy
+              Timestamped Speaker Turns
             </div>
           </div>
 
@@ -87,12 +87,12 @@ export const FeatureGrid: React.FC = () => {
               </h3>
 
               <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                Auto-extracts explicit commitments, assigns responsible owners, sets realistic deadlines, and pushes tickets to Linear & Jira.
+                Auto-extracts explicit commitments, assigns owners, tracks priority, and lands straight on your Kanban board.
               </p>
             </div>
 
             <div className="pt-4 mt-4 border-t border-[#27272A] text-[11px] font-mono text-slate-500">
-              Auto-Synced to Linear
+              Built-in Kanban & Discord
             </div>
           </div>
 

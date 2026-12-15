@@ -34,6 +34,30 @@ services:
         sync: false
       - key: CLERK_JWKS_URL
         sync: false
+      - key: CLERK_ISSUER_URL
+        sync: false
+      - key: STORAGE_BACKEND
+        value: "s3"
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION
+        value: "auto"
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ZOOM_WEBHOOK_SECRET_TOKEN
+        sync: false
       - key: CORS_ORIGINS
         value: "https://*.vercel.app,http://localhost:3000,http://localhost:5173"
 
@@ -65,6 +89,22 @@ services:
           name: meetpilot-redis
           property: connectionString
       - key: GEMINI_API_KEY
+        sync: false
+      - key: STORAGE_BACKEND
+        value: "s3"
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION
+        value: "auto"
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: RESEND_API_KEY
         sync: false
 
 # Managed Redis instance

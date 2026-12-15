@@ -74,7 +74,7 @@ const SHOWCASE_PREVIEW_MEETINGS: Meeting[] = [
       { name: 'Jessica Taylor', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', role: 'Head of Design' }
     ],
     summary: {
-      overview: 'Reviewed enterprise customer feedback for MeetPilot AI dashboard. Consensus reached to streamline meeting card metrics, add instant PDF export, and introduce dark mode workspace toggles.',
+      overview: 'Reviewed enterprise customer feedback for huddleup dashboard. Consensus reached to streamline meeting card metrics, add instant PDF export, and introduce dark mode workspace toggles.',
       keyTakeaways: [
         '92% of users requested one-click action item export to Linear and Jira.',
         'Design team finalized the dark glassmorphic UI system inspired by Linear and Vercel.'
@@ -159,17 +159,17 @@ export const DashboardPreview: React.FC = () => {
   ];
 
   return (
-    <section id="dashboard-preview" className="py-20 lg:py-28 relative overflow-hidden bg-[#09090B] border-t border-[#27272A]">
+    <section id="dashboard-preview" className="py-16 lg:py-20 relative overflow-hidden bg-[#f3f1eb] border-t border-[#171713]/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111113] border border-[#27272A] text-[#8B5CF6] text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#fffaf2] border border-[#171713]/10 text-[#686960] text-xs font-semibold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-[#e56f4a]" />
             <span>Linear & Notion Hybrid Workspace</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#FAFAFA] tracking-tight">
+          <h2 className="text-4xl sm:text-5xl font-editorial font-medium text-[#171713] tracking-tight">
             The AI Workspace for Product Teams
           </h2>
 
@@ -179,18 +179,18 @@ export const DashboardPreview: React.FC = () => {
         </div>
 
         {/* 3-Panel Workspace Container */}
-        <div className="rounded-2xl bg-[#111113] border border-[#27272A] shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
+        <div className="rounded-2xl bg-[#fffaf2] border border-[#171713]/10 shadow-[0_24px_70px_rgba(23,23,19,0.10)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
           
           {/* PANEL 1: LEFT SIDEBAR NAVIGATION (Col Span 3) */}
-          <div className="lg:col-span-3 border-r border-[#27272A] bg-[#09090B] p-4 flex flex-col justify-between">
+          <div className="lg:col-span-3 border-r border-[#171713]/10 bg-[#f3f1eb] p-4 flex flex-col justify-between">
             <div className="space-y-6">
               
               {/* Brand Header */}
               <div className="flex items-center gap-2 px-2 pt-1">
-                <div className="w-6 h-6 rounded-lg bg-[#8B5CF6] flex items-center justify-center font-bold text-white text-xs">
+                <div className="w-6 h-6 rounded-lg bg-[#171713] flex items-center justify-center font-bold text-white text-xs">
                   M
                 </div>
-                <span className="font-bold text-sm text-[#FAFAFA]">MeetPilot AI</span>
+                <span className="font-bold text-sm text-[#FAFAFA]">huddleup</span>
               </div>
 
               {/* Navigation Options */}

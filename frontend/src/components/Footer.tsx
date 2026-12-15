@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, Github, Heart } from 'lucide-react';
+import { Github, Heart } from 'lucide-react';
 
 interface FooterProps {
   onOpenPrivacy: () => void;
@@ -24,12 +24,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
           {/* Brand Info */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#8B5CF6] p-[1px]">
-                <div className="w-full h-full bg-[#111113] rounded-[11px] flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-[#8B5CF6]" />
-                </div>
-              </div>
-              <span className="font-extrabold text-lg text-[#FAFAFA] tracking-tight">MeetPilot AI</span>
+              <img src="/huddleup-logo-white.svg" alt="huddleup" className="h-8 w-auto" />
             </div>
 
             <p className="text-slate-400 max-w-sm leading-relaxed">
@@ -57,7 +52,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
               <li>
                 <button onClick={onOpenPricing} className="hover:text-white transition-colors flex items-center gap-1 cursor-pointer">
                   <span>Pricing</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-slate-300 font-mono">Soon</span>
                 </button>
               </li>
             </ul>
@@ -86,9 +80,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
           <div className="md:col-span-2 space-y-3">
             <div className="font-bold text-[#FAFAFA] text-xs uppercase tracking-wider">Security</div>
             <ul className="space-y-2 text-slate-400">
-              <li>SOC2 Type II Certified</li>
-              <li>256-bit AES Encryption</li>
-              <li>GDPR Compliant</li>
+              <li>Tenant-Isolated Workspaces</li>
+              <li>Encrypted OAuth & Webhooks</li>
+              <li>Clerk JWT Auth</li>
             </ul>
           </div>
 
@@ -97,7 +91,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenDocs, onOpe
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500">
           <div>
-            © {new Date().getFullYear()} MeetPilot AI Inc. All rights reserved.
+            © {new Date().getFullYear()} huddleup. All rights reserved.
           </div>
 
           <div className="flex items-center gap-1 text-slate-400">

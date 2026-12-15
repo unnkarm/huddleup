@@ -4,100 +4,61 @@ import { Mic, Bot, CheckSquare, Rocket } from 'lucide-react';
 export const ProblemSection: React.FC = () => {
   const steps = [
     {
-      emoji: '🎙️',
-      title: 'Record',
-      subtitle: 'Upload your meeting.',
-      description: 'Sync live from Zoom, Google Meet, Teams, or drag & drop raw MP3/MP4 audio recordings.',
+      title: 'Capture',
       icon: Mic,
-      glow: 'hover:border-[#8B5CF6]/50 hover:shadow-[#8B5CF6]/10'
     },
     {
-      emoji: '🤖',
-      title: 'Understand',
-      subtitle: 'AI listens.',
-      description: 'Whisper HD diarization accurately recognizes speakers, cancels noise, and identifies key moments.',
+      title: 'Diarize',
       icon: Bot,
-      glow: 'hover:border-[#3B82F6]/50 hover:shadow-[#3B82F6]/10'
     },
     {
-      emoji: '✅',
-      title: 'Organize',
-      subtitle: 'Tasks appear automatically.',
-      description: 'Extracts explicit commitments, assigns responsible owners, and tags realistic deadlines.',
+      title: 'Decide & Assign',
       icon: CheckSquare,
-      glow: 'hover:border-emerald-500/50 hover:shadow-emerald-500/10'
     },
     {
-      emoji: '🚀',
-      title: 'Execute',
-      subtitle: 'Everyone knows what to do.',
-      description: 'Automated sync pushes tickets straight to Linear, Jira, Notion, and Slack channels.',
+      title: 'Broadcast',
       icon: Rocket,
-      glow: 'hover:border-purple-500/50 hover:shadow-purple-500/10'
     }
   ];
 
   return (
-    <section id="solution" className="py-20 lg:py-28 relative overflow-hidden bg-[#09090B] border-t border-[#27272A]">
-      {/* Background glow orb */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#8B5CF6]/10 blur-[150px] rounded-full pointer-events-none" />
-
+    <section id="solution" className="py-16 lg:py-20 relative overflow-hidden bg-[#fbfaf7] border-t border-[#171713]/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
         {/* Big Statement Header */}
         <div className="text-center max-w-4xl mx-auto space-y-4 mb-16">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FAFAFA] tracking-tight leading-tight">
-            Meetings shouldn't disappear after they end.
+          <h2 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-editorial font-medium text-[#171713] tracking-tight leading-[1.02]">
+            Meetings shouldn&apos;t disappear after they end.
           </h2>
 
-          <p className="text-slate-400 text-base sm:text-xl max-w-2xl mx-auto">
+          <p className="text-[#686960] text-base sm:text-lg max-w-2xl mx-auto">
             Turn transient verbal chatter into permanent team memory and structured execution in four simple steps.
           </p>
         </div>
 
-        {/* 4 Steps Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* 4-step workflow */}
+        <div className="relative grid grid-cols-1 sm:grid-cols-4 gap-10 sm:gap-4">
+          <div className="workflow-line absolute left-[12.5%] right-[12.5%] top-10 hidden sm:block" aria-hidden="true" />
           {steps.map((st, idx) => {
             const Icon = st.icon;
             return (
               <div
                 key={idx}
-                className={`group p-6 sm:p-7 rounded-2xl bg-[#111113] border border-[#27272A] ${st.glow} transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl relative flex flex-col justify-between`}
+                className="group relative z-10 flex flex-col items-center text-center"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="text-3xl p-2 rounded-xl bg-[#18181b] border border-[#27272A] group-hover:scale-110 transition-transform">
-                      {st.emoji}
-                    </span>
-                    <span className="text-xs font-mono font-bold text-slate-500">
-                      0{idx + 1}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-[#FAFAFA] mb-1 group-hover:text-[#8B5CF6] transition-colors">
-                    {st.title}
-                  </h3>
-
-                  <p className="text-sm font-semibold text-[#8B5CF6] mb-3">
-                    {st.subtitle}
-                  </p>
-
-                  <p className="text-xs text-slate-400 leading-relaxed font-sans">
-                    {st.description}
-                  </p>
+                <div className="workflow-node relative flex h-20 w-20 items-center justify-center rounded-full border border-[#171713]/15 bg-[#fffaf2] shadow-[0_12px_30px_rgba(23,23,19,0.08)] transition-transform duration-300 group-hover:-translate-y-1">
+                  <Icon className="h-7 w-7 text-[#3d251a]" strokeWidth={1.7} />
+                  <span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full border border-[#171713]/10 bg-[#f3f1eb] text-[10px] font-medium text-[#77766f]">
+                    0{idx + 1}
+                  </span>
                 </div>
-
-                <div className="pt-5 mt-5 border-t border-[#27272A] flex items-center justify-between text-[11px] font-mono text-slate-500">
-                  <span>Automated Workflow</span>
-                  <Icon className="w-4 h-4 text-[#8B5CF6] group-hover:translate-x-1 transition-transform" />
-                </div>
+                <h3 className="mt-5 text-lg sm:text-xl font-editorial font-medium text-[#171713]">
+                  {st.title}
+                </h3>
               </div>
             );
           })}
         </div>
-
       </div>
     </section>
   );
 };
-

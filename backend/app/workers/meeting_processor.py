@@ -2,6 +2,7 @@ import logging
 import uuid
 
 from app.core.celery_app import celery_app
+from app.core.config import settings
 from app.core.rate_limiter import RateLimitError
 from app.database.session import SessionLocal
 from app.models.decision import Decision
@@ -9,9 +10,12 @@ from app.models.meeting import Meeting, MeetingStatus, MeetingSummary
 from app.models.notification import Notification, NotificationType
 from app.models.task import Task, TaskPriority
 from app.models.transcript import TranscriptSegment
+from app.models.user import User
+from app.services.email_service import send_meeting_ready_email
 from app.services.gemini_client import embed_texts
 from app.services.meeting_analysis import generate_meeting_insights
-from app.services.storage import resolve_local_path
+from app.services.plans import record_meeting_minutes
+from app.services.storage import materialize_audio_path
 from app.services.transcript_utils import segments_to_text
 from app.services.transcription import transcribe_audio
 
@@ -38,12 +42,10 @@ def process_meeting(self, meeting_id: str) -> None:
         meeting.status = MeetingStatus.processing
         db.commit()
 
-        audio_path = resolve_local_path(meeting.audio_url)
-
         # 1. Transcription + speaker segmentation with Redis rate limiting & chunking
-        raw_segments = transcribe_audio(audio_path, meeting_id=str(meeting.id))
+        with materialize_audio_path(meeting.audio_url) as audio_path:
+            raw_segments = transcribe_audio(audio_path, meeting_id=str(meeting.id))
         if not raw_segments:
-
             raise ValueError("Transcription returned no segments")
 
         # 2. Embed each segment for later semantic search / chat retrieval
@@ -108,6 +110,7 @@ def process_meeting(self, meeting_id: str) -> None:
 
         meeting.status = MeetingStatus.completed
         meeting.failure_reason = None
+        record_meeting_minutes(db, meeting.workspace_id, duration)
         db.add(
             Notification(
                 user_id=meeting.created_by,
@@ -118,13 +121,27 @@ def process_meeting(self, meeting_id: str) -> None:
         )
         db.commit()
 
-        # Trigger external integrations (Discord Webhook digest, etc.)
+        # Trigger external integrations (Discord Webhook digest, transactional email)
         try:
             from app.services.discord_service import post_meeting_digest_to_discord
 
             post_meeting_digest_to_discord(db, meeting.id)
         except Exception as integration_exc:
             logger.warning("Failed to post integration digest: %s", integration_exc)
+
+        try:
+            creator = db.get(User, meeting.created_by)
+            if creator and creator.email and not creator.email.endswith("@clerk.user"):
+                send_meeting_ready_email(
+                    to_email=creator.email,
+                    meeting_title=meeting.title,
+                    overview=insights.get("overview", ""),
+                    tasks_count=len(insights.get("tasks", [])),
+                    decisions_count=len(insights.get("decisions", [])),
+                    meeting_url=f"{settings.APP_BASE_URL.rstrip('/')}/app?meeting_id={meeting.id}",
+                )
+        except Exception as email_exc:
+            logger.warning("Failed to send meeting ready email: %s", email_exc)
 
     except RateLimitError as rate_exc:
         db.rollback()

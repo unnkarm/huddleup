@@ -32,6 +32,8 @@ class MeetingListItem(BaseModel):
     status: MeetingStatus
     duration_seconds: int | None = None
     created_at: datetime
+    is_sample: bool = False
+    share_token: str | None = None
     participants: list[ParticipantOut] = []
 
 

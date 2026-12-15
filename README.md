@@ -1,115 +1,225 @@
-# MeetPilot AI
+# huddleup
 
-AI-powered meeting intelligence platform. Upload a recording and MeetPilot transcribes it,
-summarizes it, extracts tasks and decisions, and lets you chat with the meeting.
+**Turn every meeting into clear decisions, owned actions, and searchable team memory.**
 
+huddleup is an AI meeting workspace for small teams, student clubs, founders, and fast-moving organizations. Upload or record a meeting, and huddleup produces a timestamped transcript, concise summary, extracted decisions, action items, and a workspace-ready chat experience.
+
+Built with a calm, focused interface inspired by modern editorial product design, huddleup is designed to help teams spend less time reconstructing conversations and more time executing them.
+
+## Why huddleup
+
+Meetings create valuable context, but it is easy for decisions and commitments to disappear after the call.
+
+huddleup:
+
+- Captures audio from uploads or in-browser recording
+- Identifies speakers and timestamped transcript segments
+- Generates summaries, key decisions, and next steps
+- Converts discussions into owners and trackable tasks
+- Answers questions using the meeting's own transcript
+- Keeps work isolated inside team workspaces
+- Supports integrations for calendar, chat, and issue-tracking workflows
+
+## Product experience
+
+### Meeting intelligence
+
+Upload audio, automatically process it in the background, and review:
+
+- Speaker-attributed transcripts
+- Executive summaries
+- Key decisions
+- Extracted action items
+- Meeting-specific source timestamps
+
+### Team workspace
+
+Organize work in a shared workspace with:
+
+- Meeting history
+- Kanban-style task management
+- Workspace members and roles
+- Global meeting search
+- Notification activity
+- Workspace-level integrations
+
+### AI meeting chat
+
+Ask natural-language questions such as:
+
+- "What did we decide?"
+- "Who owns the launch checklist?"
+- "What deadlines were mentioned?"
+
+Answers are grounded in meeting context and include links back to relevant transcript moments.
+
+## Technology
+
+| Area | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Authentication | Clerk |
+| API | FastAPI |
+| Database | PostgreSQL |
+| Semantic search | pgvector |
+| Background jobs | Redis and Celery |
+| AI processing | Google Gemini |
+| Styling | Tailwind CSS |
+| Deployment | Docker, Render, and Vercel-ready configuration |
+
+## Repository structure
+
+```text
+huddleup/
+├── frontend/           React and TypeScript product experience
+├── backend/            FastAPI application and background workers
+├── docker-compose.yml  Local infrastructure and application stack
+├── docs/               Product and architecture documentation
+└── README.md
 ```
-meetpilot/
-├── frontend/     React/Vite app wired to FastAPI backend via SWR & Clerk JWT
-├── backend/      FastAPI + PostgreSQL(pgvector) + Redis + Celery
-└── docker-compose.yml
+
+## Quick start
+
+### Docker
+
+1. Prepare the backend environment:
+
+```bash
+cp backend/.env.example backend/.env
 ```
 
-## Stack
+2. Configure the required AI, database, authentication, and integration values in `backend/.env`.
 
-- **API**: FastAPI, SQLAlchemy 2.0, Clerk & JWT auth
-- **DB**: PostgreSQL + pgvector (semantic search over transcripts)
-- **Queue**: Redis + Celery (background meeting processing)
-- **AI**: Google Gemini 2.0 Flash — audio transcription with speaker diarization, meeting
-  summarization, task/decision extraction, embeddings, and meeting chat
+3. Start the stack:
 
-## Quickstart
-
-1. Copy the env file and add your Gemini API key:
-
-   ```bash
-   cp backend/.env.example backend/.env
-   # edit backend/.env and set GEMINI_API_KEY, JWT_SECRET_KEY
-   ```
-
-2. Start everything:
-
-   ```bash
-   docker compose up --build
-   ```
-
-   This brings up Postgres (with pgvector enabled automatically on API startup),
-   Redis, the FastAPI backend on `:8000`, a Celery worker, and the frontend dev
-   server on `:3000`.
-
-3. API docs: http://localhost:8000/docs
-
-## How a meeting gets processed
-
-```
-POST /api/v1/meetings/upload  (multipart: workspace_id, title, file)
-        │
-        ▼
-Meeting row created, status = "queued", audio saved to storage
-        │
-        ▼
-Celery task `process_meeting` queued via Redis
-        │
-        ▼
-Gemini transcribes audio → diarized, timestamped segments
-        │
-        ▼
-Each segment embedded (text-embedding-004) and stored with pgvector
-        │
-        ▼
-Gemini generates overview / key takeaways / next steps
-        │
-        ▼
-Gemini extracts tasks + decisions from the transcript
-        │
-        ▼
-status = "completed" (or "failed" with a reason + notification)
+```bash
+docker compose up --build
 ```
 
-Meeting chat (`POST /api/v1/meetings/{id}/chat`) embeds the question, retrieves the
-most similar transcript segments for that meeting via `pgvector`'s cosine distance,
-and asks Gemini to answer using only that context — citing a timestamp back.
+The local services include:
 
-## API summary
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:8000`
+- API documentation: `http://localhost:8000/docs`
+- PostgreSQL with pgvector
+- Redis
+- Celery worker
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/api/v1/auth/me` | Authenticated Clerk user sync |
-| GET | `/api/v1/users/me` | Current user profile |
-| GET | `/api/v1/users/notifications` | User meeting and task activity feed |
-| POST | `/api/v1/workspaces` | Create isolated workspace |
-| GET | `/api/v1/workspaces` | List active user workspaces |
-| POST | `/api/v1/workspaces/{id}/invite` | Invite user by email |
-| GET | `/api/v1/workspaces/{id}/members` | List workspace members |
-| PATCH | `/api/v1/workspaces/{id}/members/{user_id}` | Change member role |
-| POST | `/api/v1/meetings/upload` | Multipart upload, kicks off processing pipeline |
-| GET | `/api/v1/meetings?workspace_id=` | List workspace meetings with duration and status |
-| GET / DELETE | `/api/v1/meetings/{id}` | Get meeting detail / delete meeting and cascade |
-| GET | `/api/v1/meetings/{id}/audio` | Stream meeting audio recording for interactive playback |
-| GET | `/api/v1/meetings/{id}/transcript` | Get diarized speaker segments with timestamps |
-| GET | `/api/v1/meetings/{id}/summary` | Get executive overview, takeaways, and next steps |
-| GET | `/api/v1/meetings/{id}/tasks` | Get meeting-specific action items |
-| GET | `/api/v1/meetings/{id}/decisions` | Get consensus decisions |
-| GET | `/api/v1/tasks?workspace_id=` | Get all workspace tasks for Kanban board |
-| POST | `/api/v1/tasks` | Quick add action item |
-| PATCH | `/api/v1/tasks/{id}` | Update task status (todo/doing/done), priority, assignee |
-| GET | `/api/v1/search?q=&workspace_id=` | Semantic search across meetings, transcripts, tasks, decisions |
-| POST / GET | `/api/v1/meetings/{id}/chat` | Ask grounded AI question / fetch history |
+### Frontend only
 
-## Architecture Notes
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-- **Frontend Data Pipeline**: The frontend is 100% wired to the FastAPI backend via SWR with Clerk JWT authentication and automatic cache invalidation.
-- **Tenant Isolation**: All queries and mutations are strictly scoped to the active workspace ID.
-- **Storage**: Audio files are streamed via `/api/v1/meetings/{id}/audio` with tenant validation.
-
-
-## Local dev without Docker
+### Backend only
 
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+
+# macOS/Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
-# run Postgres (with pgvector) and Redis yourself, then:
 uvicorn app.main:app --reload
-celery -A app.core.celery_app.celery_app worker --loglevel=info   # separate terminal
 ```
+
+For background processing, start Redis and Celery in separate processes:
+
+```bash
+celery -A app.core.celery_app.celery_app worker --loglevel=info
+```
+
+## Meeting processing pipeline
+
+```text
+Audio upload or live recording
+        │
+        ▼
+Meeting queued for background processing
+        │
+        ▼
+AI transcription with speaker diarization
+        │
+        ▼
+Timestamped transcript segments
+        │
+        ▼
+Summary, decisions, and task extraction
+        │
+        ▼
+Vector embeddings and searchable team memory
+        │
+        ▼
+Workspace updates and notification events
+```
+
+## Core API groups
+
+| Resource | Purpose |
+|---|---|
+| Authentication | Clerk user synchronization and profile access |
+| Workspaces | Workspace creation, membership, invitations, and isolation |
+| Meetings | Uploads, processing status, audio, transcripts, summaries, and deletion |
+| Tasks | Task extraction, Kanban updates, assignment, and priorities |
+| Decisions | Meeting decisions and consensus outcomes |
+| Search | Semantic search across meeting records and workspace data |
+| Chat | Grounded questions answered with meeting context |
+| Integrations | Zoom, Google Calendar, Discord, and workspace automation |
+| Notifications | User activity and meeting processing updates |
+
+## Environment overview
+
+The backend environment typically includes:
+
+- `GEMINI_API_KEY`
+- Clerk authentication credentials
+- PostgreSQL database URL
+- Redis URL
+- Celery configuration
+- Audio storage settings
+- Integration credentials and encryption keys
+
+Keep secrets out of version control and use environment-specific values in development, staging, and production.
+
+## Security and isolation
+
+huddleup is designed around tenant-aware workspaces:
+
+- Workspace-scoped API queries
+- Clerk-backed user authentication
+- Protected meeting audio and shared meeting routes
+- Role-aware workspace membership
+- Encrypted integration credentials
+- Independent storage and processing boundaries
+
+## Production considerations
+
+Before a production launch:
+
+- Set explicit storage limits for uploaded media
+- Configure retention and meeting deletion policies
+- Add provider-specific rate limiting
+- Enable monitoring and structured error reporting
+- Set up automated database backups
+- Review integration consent and OAuth permissions
+- Establish availability and processing queues for background jobs
+
+## Documentation
+
+Additional implementation notes are available in:
+
+- `docs/Architecture.md`
+- `docs/Design.md`
+- `docs/PRD.md`
+- `docs/Rules.md`
+- `docs/Memory.md`
+
+## License
+
+Add your preferred license here before distributing huddleup publicly.

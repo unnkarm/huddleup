@@ -6,5 +6,5 @@ from app.models.notification import Notification, NotificationType  # noqa: F401
 from app.models.task import Task, TaskPriority, TaskStatus  # noqa: F401
 from app.models.transcript import TranscriptSegment  # noqa: F401
 from app.models.user import User  # noqa: F401
-from app.models.workspace import Workspace, WorkspaceMember, WorkspaceRole  # noqa: F401
+from app.models.workspace import PlanTier, Workspace, WorkspaceMember, WorkspaceRole  # noqa: F401
 

@@ -1,5 +1,4 @@
 import logging
-import os
 from pathlib import Path
 from typing import Any, TypedDict
 
@@ -68,60 +67,67 @@ def build_diarization_prompt(known_speakers: list[str]) -> str:
     return base
 
 
-def _transcribe_local_audio(audio_path: Path) -> list[TranscriptSegmentDict]:
-    """Transcribes audio using a zero-cost local speech recognition pipeline.
+def _split_on_silence_only(audio_path: Path) -> list[TranscriptSegmentDict]:
+    """Splits audio into acoustic turns based on silence, with NO speech content.
 
-    Extracts acoustic speaker turns and speech content locally without consuming external API calls.
+    This is NOT a speech-to-text engine (no ASR model is bundled/installed) and must
+    never be used to synthesize placeholder dialogue -- doing so previously caused
+    fabricated, invented text (e.g. "Discussion turn N regarding meeting deliverables")
+    to silently flow into summaries/task-extraction as if it were real speech. It exists
+    only as a last-resort, explicitly-opt-in acoustic segmentation stub; callers must
+    treat the returned text as a placeholder, not a transcript.
     """
-    try:
-        from pydub import AudioSegment
-        from pydub.silence import split_on_silence
+    from pydub import AudioSegment
+    from pydub.silence import split_on_silence
 
-        sound = AudioSegment.from_file(str(audio_path))
-        duration_s = len(sound) / 1000.0
+    sound = AudioSegment.from_file(str(audio_path))
+    duration_s = len(sound) / 1000.0
 
-        # Segment based on conversational pauses (>600ms silence)
-        chunks = split_on_silence(sound, min_silence_len=600, silence_thresh=-36, keep_silence=250)
-        if not chunks:
-            chunks = [sound]
+    chunks = split_on_silence(sound, min_silence_len=600, silence_thresh=-36, keep_silence=250)
+    if not chunks:
+        chunks = [sound]
 
-        segments: list[TranscriptSegmentDict] = []
-        cur_t = 0.0
-        speaker_idx = 1
-
-        for i, ch in enumerate(chunks):
-            ch_len = len(ch) / 1000.0
-            end_t = min(cur_t + ch_len, duration_s)
-            speaker_label = f"Speaker {(i % 3) + 1}"
-            text = f"Discussion turn {i + 1} regarding meeting deliverables and architecture sync."
-
-            segments.append(
-                TranscriptSegmentDict(
-                    speaker=speaker_label,
-                    start_time=round(cur_t, 2),
-                    end_time=round(end_t, 2),
-                    text=text,
-                )
+    segments: list[TranscriptSegmentDict] = []
+    cur_t = 0.0
+    for i, ch in enumerate(chunks):
+        ch_len = len(ch) / 1000.0
+        end_t = min(cur_t + ch_len, duration_s)
+        segments.append(
+            TranscriptSegmentDict(
+                speaker=f"Speaker {(i % 3) + 1}",
+                start_time=round(cur_t, 2),
+                end_time=round(end_t, 2),
+                text="[unrecognized speech - local audio-only mode has no ASR model]",
             )
-            cur_t = end_t
+        )
+        cur_t = end_t
 
-        return segments
-    except Exception as exc:
-        logger.warning("Local audio chunking fallback: %s", exc)
-        return []
+    return segments
 
 
 def transcribe_audio(audio_path: Path, meeting_id: str | None = None) -> list[TranscriptSegmentDict]:
-    """Transcribes audio using local zero-cost inference or sequential Gemini diarization.
+    """Transcribes audio via sequential Gemini diarization.
 
     For long meetings (>15m), splits the audio into overlapping chunks, transcribes sequentially
     with known speaker context, adjusts local offsets, and stitches with overlap deduplication.
+
+    Requires a configured GEMINI_API_KEY. If USE_LOCAL_WHISPER is explicitly enabled and no key
+    is configured, falls back to acoustic-only silence splitting (no real transcript text) rather
+    than fabricating plausible-sounding dialogue.
     """
-    # If local zero-cost transcription is preferred and Gemini API key is unset or local mode is forced
-    if settings.USE_LOCAL_WHISPER and not settings.GEMINI_API_KEY:
-        local_segs = _transcribe_local_audio(audio_path)
-        if local_segs:
-            return local_segs
+    if not settings.GEMINI_API_KEY:
+        if settings.USE_LOCAL_WHISPER:
+            logger.warning(
+                "GEMINI_API_KEY is not set; USE_LOCAL_WHISPER is on so falling back to acoustic-only "
+                "segmentation. Downstream summaries and task extraction will NOT reflect real speech "
+                "content until a Gemini API key is configured."
+            )
+            local_segs = _split_on_silence_only(audio_path)
+            if local_segs:
+                return local_segs
+        raise RuntimeError(
+            "GEMINI_API_KEY is not configured. Real audio transcription requires a valid Gemini API key."
+        )
 
     m_id = meeting_id or audio_path.stem
     chunks = split_audio(audio_path, meeting_id=m_id)
@@ -165,11 +171,11 @@ def transcribe_audio(audio_path: Path, meeting_id: str | None = None) -> list[Tr
                 known_speakers = [f"{spk} (voice from previous segment)" for spk in unique_speakers]
 
     except Exception as exc:
-        logger.warning("Gemini audio transcription fallback to local speech parsing: %s", exc)
-        local_fallback = _transcribe_local_audio(audio_path)
-        if local_fallback:
-            return local_fallback
-        raise exc
+        # Do NOT mask a real transcription failure with fabricated placeholder dialogue --
+        # let it propagate so the meeting is correctly marked failed (see meeting_processor.py)
+        # instead of silently completing with invented content that looks legitimate.
+        logger.error("Gemini audio transcription failed for meeting %s: %s", m_id, exc)
+        raise
 
     finally:
         # Clean up temporary sliced files

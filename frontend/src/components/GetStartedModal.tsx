@@ -58,7 +58,7 @@ export const GetStartedModal: React.FC<GetStartedModalProps> = ({
           </div>
 
           <h3 className="text-2xl font-extrabold text-white">
-            Get Started with MeetPilot AI
+            Get started with huddleup
           </h3>
           <p className="text-xs text-slate-400">
             Upload a meeting recording or jump straight into the interactive workspace.
@@ -74,8 +74,8 @@ export const GetStartedModal: React.FC<GetStartedModalProps> = ({
 
             <div className="space-y-1">
               <div className="text-base font-bold text-white">
-                {processStep === 1 && "1/3 Transcribing audio with Whisper HD..."}
-                {processStep === 2 && "2/3 Extracting action items & key decisions..."}
+                {processStep === 1 && "1/3 Diarizing speakers with Gemini AI..."}
+                {processStep === 2 && "2/3 Extracting action items & consensus decisions..."}
                 {processStep === 3 && "3/3 Workspace ready! Opening dashboard..."}
               </div>
               <p className="text-xs text-slate-400">File: {uploadedFile?.name}</p>
@@ -131,12 +131,12 @@ export const GetStartedModal: React.FC<GetStartedModalProps> = ({
               }}
               className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2 transition-all"
             >
-              <span>Explore Pre-Populated Workspace Demo</span>
+              <span>Open Workspace with Preloaded Sample Meeting</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="text-[11px] text-center text-slate-400 pt-1">
-              ✨ No sign up required for instant preview mode.
+              ✨ Auto-creates your free workspace with a sample transcript, tasks & AI chat ready to test.
             </div>
 
           </div>

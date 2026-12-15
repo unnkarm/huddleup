@@ -2,18 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { TrustedBy } from './components/TrustedBy';
 import { ProblemSection } from './components/ProblemSection';
-import { SolutionSection } from './components/SolutionSection';
-import { HowItWorks } from './components/HowItWorks';
 import { DashboardPreview } from './components/DashboardPreview';
-import { FeatureGrid } from './components/FeatureGrid';
-import { AIChatDemo } from './components/AIChatDemo';
 import { CTASection } from './components/CTASection';
 import { Footer } from './components/Footer';
 
 import { GetStartedModal } from './components/GetStartedModal';
-import { WatchDemoModal } from './components/WatchDemoModal';
 import { PricingModal } from './components/PricingModal';
 import { DocsDrawer } from './components/DocsDrawer';
 import { PrivacyModal } from './components/PrivacyModal';
@@ -22,13 +16,14 @@ import { AuthModal } from './components/AuthModal';
 import { FeaturesModal } from './components/FeaturesModal';
 import { AppWorkspace } from './components/AppWorkspace';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { SharedMeetingView } from './components/SharedMeetingView';
 
 export default function App() {
   const { isSignedIn } = useUser();
   const [viewMode, setViewMode] = useState<'landing' | 'app'>('landing');
+  const [sharedToken, setSharedToken] = useState<string | null>(null);
 
   const [getStartedOpen, setGetStartedOpen] = useState(false);
-  const [watchDemoOpen, setWatchDemoOpen] = useState(false);
   const [pricingOpen, setPricingOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -40,16 +35,40 @@ export default function App() {
   // Handle direct URL routes (/sign-up, /sign-in, /app, etc.)
   useEffect(() => {
     const handleRoute = () => {
-      const path = window.location.pathname.toLowerCase();
+      const path = window.location.pathname;
+      const lowerPath = path.toLowerCase();
       const hash = window.location.hash.toLowerCase();
 
-      if (path.includes('sign-up') || path.includes('signup') || path.includes('register') || hash.includes('sign-up')) {
+      if (lowerPath.startsWith('/share/')) {
+        const token = path.slice('/share/'.length).split('/')[0];
+        if (token) {
+          setSharedToken(token);
+          return;
+        }
+      }
+      setSharedToken(null);
+
+      if (lowerPath.startsWith('/join/')) {
+        const code = path.slice('/join/'.length).split('/')[0];
+        if (code) {
+          sessionStorage.setItem('meetpilot_pending_invite', code);
+        }
+        if (isSignedIn) {
+          setViewMode('app');
+        } else {
+          setAuthMode('signup');
+          setAuthOpen(true);
+        }
+        return;
+      }
+
+      if (lowerPath.includes('sign-up') || lowerPath.includes('signup') || lowerPath.includes('register') || hash.includes('sign-up')) {
         setAuthMode('signup');
         setAuthOpen(true);
-      } else if (path.includes('sign-in') || path.includes('signin') || path.includes('login') || hash.includes('sign-in')) {
+      } else if (lowerPath.includes('sign-in') || lowerPath.includes('signin') || lowerPath.includes('login') || hash.includes('sign-in')) {
         setAuthMode('signin');
         setAuthOpen(true);
-      } else if (path.includes('/app') || path.includes('/workspace') || path.includes('/dashboard')) {
+      } else if (lowerPath.includes('/app') || lowerPath.includes('/workspace') || lowerPath.includes('/dashboard')) {
         if (isSignedIn) {
           setViewMode('app');
         } else {
@@ -93,6 +112,18 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  if (sharedToken) {
+    return (
+      <SharedMeetingView
+        shareToken={sharedToken}
+        onBackHome={() => {
+          window.history.pushState({}, '', '/');
+          setSharedToken(null);
+        }}
+      />
+    );
+  }
+
   if (viewMode === 'app') {
     return (
       <ProtectedRoute>
@@ -102,12 +133,11 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-slate-100 font-sans selection:bg-[#8B5CF6]/30 selection:text-white antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#fbfaf7] text-[#171713] font-sans selection:bg-[#e56f4a]/20 selection:text-[#171713] antialiased overflow-x-hidden">
       
       {/* Top Navbar */}
       <Navbar
         onOpenGetStarted={() => setGetStartedOpen(true)}
-        onOpenWatchDemo={() => setWatchDemoOpen(true)}
         onOpenPricing={() => setPricingOpen(true)}
         onOpenDocs={() => setDocsOpen(true)}
         onOpenAbout={() => setAboutOpen(true)}
@@ -120,33 +150,15 @@ export default function App() {
         {/* 1 & 2. Hero Section */}
         <Hero
           onOpenGetStarted={() => setGetStartedOpen(true)}
-          onOpenWatchDemo={() => setWatchDemoOpen(true)}
         />
 
-        {/* 3. Trusted By / Built With */}
-        <TrustedBy />
-
-        {/* 4. Problem Section */}
+        {/* 3. Core workflow */}
         <ProblemSection />
 
-        {/* 5. Solution Section */}
-        <SolutionSection
-          onOpenGetStarted={() => setGetStartedOpen(true)}
-        />
-
-        {/* 6. How It Works */}
-        <HowItWorks />
-
-        {/* 7. Dashboard Preview (Interactive Workspace Replica) */}
+        {/* 4. Product preview */}
         <DashboardPreview />
 
-        {/* 8. Feature Grid */}
-        <FeatureGrid />
-
-        {/* 9. AI Chat Demo */}
-        <AIChatDemo />
-
-        {/* 10. CTA Section */}
+        {/* 5. Closing CTA */}
         <CTASection
           onOpenGetStarted={() => setGetStartedOpen(true)}
         />
@@ -164,11 +176,6 @@ export default function App() {
         isOpen={getStartedOpen}
         onClose={() => setGetStartedOpen(false)}
         onLaunchWorkspace={handleLaunchWorkspace}
-      />
-
-      <WatchDemoModal
-        isOpen={watchDemoOpen}
-        onClose={() => setWatchDemoOpen(false)}
       />
 
       <PricingModal

@@ -4,6 +4,7 @@ import uuid
 import httpx
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.encryption import decrypt_secret
 from app.models.decision import Decision
 from app.models.integration import WorkspaceIntegration
@@ -73,10 +74,13 @@ def post_meeting_digest_to_discord(db: Session, meeting_id: uuid.UUID) -> bool:
             [f"• **{d.topic}**: {d.outcome}" for d in decisions]
         ) or "No consensus decisions recorded."
 
+        meeting_url = f"{settings.APP_BASE_URL.rstrip('/')}/app?meeting_id={meeting.id}"
+
         embed = {
             "title": f"🎙️ Meeting Digest: {meeting.title}",
+            "url": meeting_url,
             "description": overview_text[:1200],
-            "color": 0x8B5CF6,  # MeetPilot Luxury Violet
+            "color": 0x8B5CF6,
             "fields": [
                 {
                     "name": "⏱️ Meeting Details",
@@ -100,7 +104,7 @@ def post_meeting_digest_to_discord(db: Session, meeting_id: uuid.UUID) -> bool:
                 },
             ],
             "footer": {
-                "text": "MeetPilot AI • Enterprise Meeting Intelligence",
+                "text": "MeetPilot AI • Decisions, Tasks & Searchable Team Memory",
             },
         }
 

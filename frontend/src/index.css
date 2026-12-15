@@ -1,28 +1,81 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap');
+
+.workflow-line {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(23, 23, 19, 0.28) 0,
+    rgba(23, 23, 19, 0.28) 7px,
+    transparent 7px,
+    transparent 12px
+  );
+  animation: workflow-flow 1.2s linear infinite;
+}
+
+.workflow-node::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(229, 111, 74, 0.16);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.workflow-node:hover::after {
+  opacity: 1;
+  animation: workflow-pulse 1.8s ease-out infinite;
+}
+
+@keyframes workflow-flow {
+  to {
+    background-position: 12px 0;
+  }
+}
+
+@keyframes workflow-pulse {
+  0% { transform: scale(0.88); opacity: 0.7; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+
 @layer base {
   body {
-    background-color: #09090B;
-    color: #FAFAFA;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #fbfaf7;
+    color: #171713;
+    font-family: 'Literata', Georgia, serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Fraunces', Georgia, serif;
     letter-spacing: -0.02em;
   }
 }
 
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-editorial-italic {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+}
+
+.font-sans {
+  font-family: 'Literata', Georgia, serif !important;
+}
+
 .font-syne {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Literata', Georgia, serif;
 }
 
 .font-grotesk {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Literata', Georgia, serif;
 }
 
 .font-mono-code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Literata', Georgia, serif;
 }
 
 /* Editorial Minimalist Swiss Grid Utilities */
@@ -613,6 +666,203 @@ input::placeholder {
 /* Keep inputs compact */
 .cl-signUp-root .cl-formFieldInput {
   height: 2.65rem !important;
+}
+
+/* huddleup warm editorial palette: coral replaces every remaining purple/indigo accent. */
+[class*="8B5CF6"],
+[class*="7C3AED"],
+[class*="7c3aed"],
+[class*="A78BFA"],
+[class*="C4B5FD"],
+[class*="6D28D9"] {
+  --tw-color-accent: #e56f4a;
+}
+
+[class*="bg-[#8B5CF6]"] {
+  background-color: #e56f4a !important;
+}
+
+[class*="text-[#8B5CF6]"],
+[class*="text-[#A78BFA]"],
+[class*="text-[#C4B5FD]"] {
+  color: #e56f4a !important;
+}
+
+[class*="border-[#8B5CF6]"] {
+  border-color: #e56f4a !important;
+}
+
+[class*="ring-[#8B5CF6]"] {
+  --tw-ring-color: #e56f4a !important;
+}
+
+[class*="shadow-[#8B5CF6]"] {
+  --tw-shadow-color: rgba(229, 111, 74, 0.22) !important;
+}
+
+[class*="from-[#8B5CF6]"],
+[class*="via-[#8B5CF6]"] {
+  --tw-gradient-from: #e56f4a var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(229, 111, 74, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+[class*="to-[#8B5CF6]"] {
+  --tw-gradient-to: #e56f4a var(--tw-gradient-to-position) !important;
+}
+
+[class*="bg-purple"],
+[class*="bg-violet"],
+[class*="bg-indigo"] {
+  background-color: #e56f4a !important;
+}
+
+[class*="text-purple"],
+[class*="text-violet"],
+[class*="text-indigo"] {
+  color: #e56f4a !important;
+}
+
+[class*="border-purple"],
+[class*="border-violet"],
+[class*="border-indigo"] {
+  border-color: #e56f4a !important;
+}
+
+[class*="ring-purple"],
+[class*="ring-violet"],
+[class*="ring-indigo"] {
+  --tw-ring-color: #e56f4a !important;
+}
+
+[class*="from-purple"],
+[class*="from-violet"],
+[class*="from-indigo"],
+[class*="via-purple"],
+[class*="via-violet"],
+[class*="via-indigo"],
+[class*="to-purple"],
+[class*="to-violet"],
+[class*="to-indigo"] {
+  --tw-gradient-from: #e56f4a var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: #e56f4a var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #e56f4a, var(--tw-gradient-to) !important;
+}
+
+/* Replace old purple glows and Clerk gradients. */
+.bg-radial-glow {
+  background: radial-gradient(circle at 50% 20%, rgba(229, 111, 74, 0.12) 0%, rgba(229, 111, 74, 0.04) 40%, transparent 75%);
+}
+
+.bg-radial-bottom {
+  background: radial-gradient(circle at 50% 100%, rgba(229, 111, 74, 0.14) 0%, rgba(229, 111, 74, 0.04) 50%, transparent 80%);
+}
+
+.glow-purple,
+.glow-border-active {
+  box-shadow: 0 0 30px -10px rgba(229, 111, 74, 0.28);
+  border-color: rgba(229, 111, 74, 0.5);
+}
+
+.cl-socialButtons button:hover,
+.cl-formFieldInput:focus,
+.cl-formButtonPrimary,
+.cl-badge,
+.cl-socialButtonsBlockButtonBadge {
+  border-color: #e56f4a !important;
+  box-shadow: 0 8px 20px -6px rgba(229, 111, 74, 0.28) !important;
+}
+
+.cl-formButtonPrimary,
+.cl-badge,
+.cl-socialButtonsBlockButtonBadge,
+[data-localization-key*="badge"] {
+  background: #e56f4a !important;
+}
+
+.cl-footerActionLink,
+.cl-identityPreviewEditButton,
+.cl-formFieldAction {
+  color: #e56f4a !important;
+}
+
+/* Warm, restrained workspace surfaces while keeping the editorial landing visual language. */
+.workspace-shell {
+  background: #f3f0e8 !important;
+  color: #24231f;
+}
+
+.workspace-shell aside,
+.workspace-shell header,
+.workspace-shell [class*="bg-[#111113]"] {
+  background-color: #faf8f2 !important;
+  color: #24231f;
+}
+
+.workspace-shell main,
+.workspace-shell [class*="bg-[#09090B]"] {
+  background-color: #f3f0e8 !important;
+  color: #24231f;
+}
+
+.workspace-shell [class*="border-[#27272A]"],
+.workspace-shell [class*="border-[#2D2D3B]"] {
+  border-color: #d8d2c5 !important;
+}
+
+.workspace-shell [class*="bg-[#18181b]"],
+.workspace-shell [class*="bg-[#1A1A22]"],
+.workspace-shell [class*="bg-[#1E1E26]"] {
+  background-color: #faf8f2 !important;
+}
+
+.workspace-shell [class*="text-white"] {
+  color: #24231f !important;
+}
+
+.workspace-shell [class*="bg-[#e56f4a]"],
+.workspace-shell [class*="bg-[#8B5CF6]"] {
+  color: #ffffff !important;
+}
+
+/* huddleup dashboard preview: light editorial product surface */
+#dashboard-preview [class*="bg-[#111113]"],
+#dashboard-preview [class*="bg-[#18181b]"],
+#dashboard-preview [class*="bg-[#09090B]"] {
+  background-color: #fffaf2 !important;
+}
+
+#dashboard-preview [class*="border-[#27272A]"],
+#dashboard-preview [class*="border-[#8B5CF6]"],
+#dashboard-preview [class*="border-white"] {
+  border-color: rgba(23, 23, 19, 0.10) !important;
+}
+
+#dashboard-preview [class*="text-[#FAFAFA]"],
+#dashboard-preview [class*="text-white"] {
+  color: #171713 !important;
+}
+
+#dashboard-preview [class*="text-slate-400"],
+#dashboard-preview [class*="text-slate-500"],
+#dashboard-preview [class*="text-slate-300"] {
+  color: #77766f !important;
+}
+
+#dashboard-preview [class*="bg-[#8B5CF6]"] {
+  background-color: #171713 !important;
+  color: #fffaf2 !important;
+}
+
+#dashboard-preview [class*="text-[#8B5CF6]"] {
+  color: #e56f4a !important;
+}
+
+#dashboard-preview [class*="from-[#8B5CF6]"],
+#dashboard-preview [class*="to-[#3B82F6]"] {
+  --tw-gradient-from: #f3f1eb var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: #fffaf2 var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
 /* Print Styles for PDF & Summary Export */

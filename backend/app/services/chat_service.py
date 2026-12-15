@@ -17,12 +17,24 @@ TOP_K = 6
 
 
 def _retrieve_relevant_segments(db: Session, meeting_id: uuid.UUID, question: str) -> list[TranscriptSegment]:
-    question_embedding = embed_text(question, task_type="RETRIEVAL_QUERY")
+    try:
+        question_embedding = embed_text(question, task_type="RETRIEVAL_QUERY")
+        rows = (
+            db.query(TranscriptSegment)
+            .filter(TranscriptSegment.meeting_id == meeting_id, TranscriptSegment.embedding.is_not(None))
+            .order_by(TranscriptSegment.embedding.cosine_distance(question_embedding))
+            .limit(TOP_K)
+            .all()
+        )
+        if rows:
+            return rows
+    except Exception:
+        pass
 
     return (
         db.query(TranscriptSegment)
-        .filter(TranscriptSegment.meeting_id == meeting_id, TranscriptSegment.embedding.is_not(None))
-        .order_by(TranscriptSegment.embedding.cosine_distance(question_embedding))
+        .filter(TranscriptSegment.meeting_id == meeting_id)
+        .order_by(TranscriptSegment.start_time.asc())
         .limit(TOP_K)
         .all()
     )

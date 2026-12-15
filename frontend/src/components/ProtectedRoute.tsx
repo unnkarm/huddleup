@@ -60,7 +60,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
                   </div>
                 </div>
                 <div>
-                  <span className="font-extrabold text-sm text-white tracking-tight block">MeetPilot AI</span>
+                  <span className="font-editorial text-sm text-white tracking-tight block">huddleup</span>
                   <span className="text-[11px] text-slate-400 font-medium">Smart Meeting Intelligence</span>
                 </div>
               </div>
