@@ -2,13 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { TrustedBy } from './components/TrustedBy';
 import { ProblemSection } from './components/ProblemSection';
-import { SolutionSection } from './components/SolutionSection';
-import { HowItWorks } from './components/HowItWorks';
 import { DashboardPreview } from './components/DashboardPreview';
-import { FeatureGrid } from './components/FeatureGrid';
-import { AIChatDemo } from './components/AIChatDemo';
 import { CTASection } from './components/CTASection';
 import { Footer } from './components/Footer';
 
@@ -140,7 +135,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#11110f] text-[#f7f3ea] font-sans selection:bg-[#e56f4a]/30 selection:text-white antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#fbfaf7] text-[#171713] font-sans selection:bg-[#e56f4a]/20 selection:text-[#171713] antialiased overflow-x-hidden">
       
       {/* Top Navbar */}
       <Navbar
@@ -161,30 +156,13 @@ export default function App() {
           onOpenWatchDemo={() => setWatchDemoOpen(true)}
         />
 
-        {/* 3. Trusted By / Built With */}
-        <TrustedBy />
-
-        {/* 4. Problem Section */}
+        {/* 3. Core workflow */}
         <ProblemSection />
 
-        {/* 5. Solution Section */}
-        <SolutionSection
-          onOpenGetStarted={() => setGetStartedOpen(true)}
-        />
-
-        {/* 6. How It Works */}
-        <HowItWorks />
-
-        {/* 7. Dashboard Preview (Interactive Workspace Replica) */}
+        {/* 4. Product preview */}
         <DashboardPreview />
 
-        {/* 8. Feature Grid */}
-        <FeatureGrid />
-
-        {/* 9. AI Chat Demo */}
-        <AIChatDemo />
-
-        {/* 10. CTA Section */}
+        {/* 5. Closing CTA */}
         <CTASection
           onOpenGetStarted={() => setGetStartedOpen(true)}
         />

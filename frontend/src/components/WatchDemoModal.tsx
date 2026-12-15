@@ -30,7 +30,7 @@ export const WatchDemoModal: React.FC<WatchDemoModalProps> = ({ isOpen, onClose 
             <Play className="w-4 h-4 fill-white ml-0.5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white">MeetPilot AI Walkthrough</h3>
+            <h3 className="text-lg font-bold text-white">huddleup walkthrough</h3>
             <p className="text-xs text-slate-400">Interactive 90-second product demonstration</p>
           </div>
         </div>

@@ -28,7 +28,7 @@ export const CLERK_APPEARANCE = {
     colorSuccess: '#10B981',
     colorWarning: '#F59E0B',
     borderRadius: '0.75rem',
-    fontFamily: 'Host Grotesk, system-ui, -apple-system, sans-serif',
+    fontFamily: 'Literata, Georgia, serif',
     fontSize: '0.875rem',
   },
   elements: {
@@ -133,7 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <Bot className="w-3.5 h-3.5 text-[#8B5CF6]" />
                   </div>
                 </div>
-                <span className="font-extrabold text-sm text-white tracking-tight">MeetPilot AI</span>
+                <span className="font-editorial text-sm text-white tracking-tight">huddleup</span>
               </div>
             </div>
 

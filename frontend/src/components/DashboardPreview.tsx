@@ -74,7 +74,7 @@ const SHOWCASE_PREVIEW_MEETINGS: Meeting[] = [
       { name: 'Jessica Taylor', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', role: 'Head of Design' }
     ],
     summary: {
-      overview: 'Reviewed enterprise customer feedback for MeetPilot AI dashboard. Consensus reached to streamline meeting card metrics, add instant PDF export, and introduce dark mode workspace toggles.',
+      overview: 'Reviewed enterprise customer feedback for huddleup dashboard. Consensus reached to streamline meeting card metrics, add instant PDF export, and introduce dark mode workspace toggles.',
       keyTakeaways: [
         '92% of users requested one-click action item export to Linear and Jira.',
         'Design team finalized the dark glassmorphic UI system inspired by Linear and Vercel.'
@@ -159,7 +159,7 @@ export const DashboardPreview: React.FC = () => {
   ];
 
   return (
-    <section id="dashboard-preview" className="py-20 lg:py-28 relative overflow-hidden bg-[#09090B] border-t border-[#27272A]">
+    <section id="dashboard-preview" className="py-16 lg:py-20 relative overflow-hidden bg-[#f3f1eb] border-t border-[#171713]/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         
         {/* Header */}
@@ -169,7 +169,7 @@ export const DashboardPreview: React.FC = () => {
             <span>Linear & Notion Hybrid Workspace</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-[#FAFAFA] tracking-tight">
+          <h2 className="text-4xl sm:text-5xl font-editorial font-medium text-[#171713] tracking-tight">
             The AI Workspace for Product Teams
           </h2>
 
@@ -187,10 +187,10 @@ export const DashboardPreview: React.FC = () => {
               
               {/* Brand Header */}
               <div className="flex items-center gap-2 px-2 pt-1">
-                <div className="w-6 h-6 rounded-lg bg-[#8B5CF6] flex items-center justify-center font-bold text-white text-xs">
+                <div className="w-6 h-6 rounded-lg bg-[#171713] flex items-center justify-center font-bold text-white text-xs">
                   M
                 </div>
-                <span className="font-bold text-sm text-[#FAFAFA]">MeetPilot AI</span>
+                <span className="font-bold text-sm text-[#FAFAFA]">huddleup</span>
               </div>
 
               {/* Navigation Options */}

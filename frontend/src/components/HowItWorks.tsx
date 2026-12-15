@@ -55,7 +55,7 @@ export const HowItWorks: React.FC = () => {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold text-[#FAFAFA] tracking-tight">
-            How MeetPilot AI Works
+            How huddleup works
           </h2>
 
           <p className="text-slate-400 text-base sm:text-lg">
@@ -125,7 +125,7 @@ export const HowItWorks: React.FC = () => {
           </h3>
 
           <p className="text-sm text-slate-300 leading-relaxed max-w-xl mx-auto">
-            MeetPilot handles high-throughput audio ingestion, semantic embedding, automated action extraction, and cross-platform notification webhooks in real time.
+            huddleup handles high-throughput audio ingestion, semantic embedding, automated action extraction, and cross-platform notification webhooks in real time.
           </p>
 
           <div className="pt-2 flex justify-center">

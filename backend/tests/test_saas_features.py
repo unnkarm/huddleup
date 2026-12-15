@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -15,6 +16,41 @@ import pytest
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
+
+# Allow running unit tests outside Docker when optional DB drivers (pgvector/psycopg2) aren't installed on host Python
+try:
+    import pgvector.sqlalchemy  # noqa: F401
+except ModuleNotFoundError:
+    from sqlalchemy.types import UserDefinedType
+
+    class _StubVector(UserDefinedType):
+        def __init__(self, dim=None):
+            self.dim = dim
+
+        def get_col_spec(self, **kw):
+            return f"VECTOR({self.dim or 768})"
+
+    pgvec_mod = types.ModuleType("pgvector")
+    pgvec_sa_mod = types.ModuleType("pgvector.sqlalchemy")
+    pgvec_sa_mod.Vector = _StubVector
+    pgvec_mod.sqlalchemy = pgvec_sa_mod
+    sys.modules["pgvector"] = pgvec_mod
+    sys.modules["pgvector.sqlalchemy"] = pgvec_sa_mod
+
+try:
+    import psycopg2  # noqa: F401
+except ModuleNotFoundError:
+    psycopg2_mod = types.ModuleType("psycopg2")
+    psycopg2_mod.paramstyle = "pyformat"
+    psycopg2_mod.Error = Exception
+    psycopg2_mod.DatabaseError = Exception
+    psycopg2_mod.OperationalError = Exception
+    psycopg2_mod.InterfaceError = Exception
+    psycopg2_mod.ProgrammingError = Exception
+    psycopg2_mod.IntegrityError = Exception
+    sys.modules["psycopg2"] = psycopg2_mod
+    sys.modules["psycopg2.extras"] = types.ModuleType("psycopg2.extras")
+    sys.modules["psycopg2.extensions"] = types.ModuleType("psycopg2.extensions")
 
 from app.api.deps import get_current_user  # noqa: E402
 from app.core.config import settings  # noqa: E402
@@ -38,6 +74,7 @@ def _make_workspace(**overrides) -> Workspace:
         id=uuid.uuid4(),
         name="Acme Builders",
         owner_id=uuid.uuid4(),
+        created_at=datetime.now(timezone.utc),
         plan_tier=PlanTier.free.value,
         subscription_status="active",
         monthly_minutes_used=0,

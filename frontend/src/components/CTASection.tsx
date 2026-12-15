@@ -7,9 +7,7 @@ interface CTASectionProps {
 
 export const CTASection: React.FC<CTASectionProps> = ({ onOpenGetStarted }) => {
   return (
-    <section className="py-20 lg:py-28 relative overflow-hidden bg-[#09090B] border-t border-[#27272A]">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-gradient-to-r from-[#8B5CF6]/20 via-[#3B82F6]/10 to-indigo-600/20 blur-[100px] rounded-full pointer-events-none" />
+    <section className="py-16 lg:py-20 relative overflow-hidden bg-[#171713] border-t border-[#171713]">
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
         
@@ -18,18 +16,18 @@ export const CTASection: React.FC<CTASectionProps> = ({ onOpenGetStarted }) => {
           <span>Transform Your Team's Productivity</span>
         </div>
 
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FAFAFA] tracking-tight leading-tight">
+        <h2 className="text-4xl sm:text-5xl font-editorial font-medium text-[#fffaf2] tracking-tight leading-[1.02]">
           Ready to stop losing decisions?
         </h2>
 
-        <p className="text-base sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
+        <p className="text-base sm:text-lg text-[#c8c5ba] max-w-2xl mx-auto leading-relaxed">
           Built for small startups, student clubs, and fast-moving teams turning every call into searchable memory, clear decisions, and shipped tasks.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           <button
             onClick={onOpenGetStarted}
-            className="w-full sm:w-auto px-9 py-4 rounded-xl text-base font-bold text-white bg-[#8B5CF6] hover:bg-[#7c3aed] shadow-2xl shadow-[#8B5CF6]/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-full text-sm font-semibold text-[#171713] bg-[#fffaf2] hover:bg-white transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer"
           >
             <span>Start Free Workspace</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

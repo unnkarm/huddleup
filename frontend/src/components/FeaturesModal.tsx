@@ -84,7 +84,7 @@ export const FeaturesModal: React.FC<FeaturesModalProps> = ({ isOpen, onClose, o
         'No halluncinations — answers strictly grounded in audio transcript'
       ],
       previewSnippet: {
-        speaker: 'MeetPilot Assistant',
+        speaker: 'huddleup assistant',
         time: 'Cited @18:24',
         quote: 'Alex confirmed the Q3 auth refactor deadline is set for Friday at 5:00 PM.'
       }

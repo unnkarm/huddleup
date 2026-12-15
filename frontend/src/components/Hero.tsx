@@ -8,15 +8,15 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ onOpenGetStarted, onOpenWatchDemo }) => {
   return (
-    <section className="relative min-h-[680px] overflow-hidden bg-[#11110f]">
-      <div className="grid min-h-[680px] grid-cols-1 lg:grid-cols-[46%_54%]">
+    <section className="relative min-h-[620px] overflow-hidden bg-[#fbfaf7]">
+      <div className="grid min-h-[620px] grid-cols-1 lg:grid-cols-[48%_52%]">
         <div className="relative z-10 flex items-center px-5 py-16 sm:px-8 lg:px-[clamp(2rem,6vw,7rem)]">
           <div className="max-w-[620px]">
-            <h1 className="font-editorial text-[clamp(3.6rem,7.2vw,6.8rem)] leading-[0.86] tracking-[-0.05em] text-[#f7f3ea]">
+            <h1 className="font-editorial text-[clamp(3.6rem,7vw,6.4rem)] leading-[0.92] tracking-[-0.04em] text-[#171713]">
               Stop losing
-              <span className="block font-editorial-italic text-[#b8b1a4]">decisions after the call.</span>
+              <span className="block font-editorial-italic text-[#77766f]">decisions after the call.</span>
             </h1>
-            <p className="mt-8 max-w-[540px] text-lg leading-8 text-[#cbc5ba] sm:text-xl">
+            <p className="mt-7 max-w-[540px] text-lg leading-8 text-[#5f6058] sm:text-xl">
               Drop in a Zoom, Meet, or Discord recording. Get timestamped summaries, consensus decisions, and a live Kanban board—all searchable by AI.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">

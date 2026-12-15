@@ -111,7 +111,7 @@ export const AIChatDemo: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-[#27272A]">
               <div className="flex items-center gap-2 font-bold text-sm text-[#FAFAFA]">
                 <Sparkles className="w-4 h-4 text-[#8B5CF6]" />
-                <span>MeetPilot AI Answer</span>
+                <span>huddleup answer</span>
               </div>
               <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30">
                 Confidence: {currentData.confidence}

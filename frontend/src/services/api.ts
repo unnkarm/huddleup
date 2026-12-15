@@ -84,7 +84,7 @@ export const createTokenFetcher = (getToken?: () => Promise<string | null>) => {
   };
 };
 
-// Typed SWR Hooks for MeetPilot AI
+// Typed SWR hooks for huddleup
 
 export function useAuthMe(getToken?: () => Promise<string | null>) {
   return useSWR<ApiAuthSession>(

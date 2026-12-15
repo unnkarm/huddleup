@@ -41,7 +41,7 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
       icon: CheckSquare,
       title: "Action Items",
       headline: "Automatically extract tasks, owners, and deadlines.",
-      description: "Never lose momentum. MeetPilot AI identifies commitments made during discussions and parses who owns what and when it is due.",
+      description: "Never lose momentum.       huddleup identifies commitments made during discussions and parses who owns what and when it is due.",
       preview: {
         type: "task",
         title: "Complete OAuth 2.1 authentication flow",
@@ -85,11 +85,11 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111113] border border-[#27272A] text-[#8B5CF6] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
-            <span>The MeetPilot AI Solution</span>
+            <span>The huddleup solution</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold text-[#FAFAFA] tracking-tight">
-            MeetPilot AI fixes that.
+            huddleup fixes that.
           </h2>
 
           <p className="text-slate-400 text-base sm:text-lg">
@@ -225,7 +225,7 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOpenGetStart
                       </div>
                       <div className="p-3.5 rounded-xl bg-[#8B5CF6]/10 border border-[#8B5CF6]/30 text-xs text-[#FAFAFA] space-y-1">
                         <div className="font-bold flex items-center gap-1.5 text-[#8B5CF6]">
-                          <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" /> MeetPilot AI
+                          <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" /> huddleup
                         </div>
                         <p>{solutions[activeCard].preview.answer}</p>
                         <div className="text-[10px] text-[#8B5CF6] pt-1 font-mono">

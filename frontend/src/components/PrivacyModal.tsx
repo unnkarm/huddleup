@@ -28,7 +28,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) =
           </div>
           <div>
             <h3 className="text-xl font-extrabold text-white">Privacy & Security Guarantees</h3>
-            <p className="text-xs text-slate-400">MeetPilot AI Data Protection Architecture</p>
+            <p className="text-xs text-slate-400">huddleup data protection architecture</p>
           </div>
         </div>
 

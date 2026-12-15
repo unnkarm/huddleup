@@ -562,7 +562,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
 
     const title = uploadTitle.trim() || uploadFile.name.replace(/\.[^/.]+$/, '');
     setUploading(true);
-    setUploadProgressMsg('Uploading audio file to MeetPilot AI backend...');
+    setUploadProgressMsg('Uploading audio file to huddleup...');
 
     try {
       const created = await uploadMeetingAudio(activeWorkspaceId, title, uploadFile, getToken);
@@ -1103,7 +1103,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
             className="group relative flex items-center justify-center h-10 px-3 rounded-full border border-[#d8d2c5] bg-white text-[#24231f] hover:border-[#aaa18f] transition-all duration-300 cursor-pointer active:scale-95"
             title="Return to Home / Landing Page"
           >
-            <span className="font-editorial text-lg">MeetPilot</span>
+            <img src="/huddleup-logo.svg" alt="huddleup" className="h-7 w-auto" />
             <span className="ml-2 h-1.5 w-1.5 rounded-full bg-[#e56f4a]" />
           </button>
 
@@ -2586,7 +2586,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
             <div className="space-y-6 animate-fadeIn">
               <div>
                 <h2 className="text-2xl font-extrabold text-white">Workspace Integrations</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Connect MeetPilot AI to issue trackers, Discord channels, Google Calendar, and Zoom cloud recordings.</p>
+                <p className="text-xs text-slate-400 mt-0.5">Connect huddleup to issue trackers, Discord channels, Google Calendar, and Zoom cloud recordings.</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -2748,7 +2748,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({ onBackToLanding }) =
                         </div>
 
                         <p className="text-xs text-slate-300 leading-relaxed">
-                          Fetch and browse Zoom cloud audio/video recordings. Import any recording directly into MeetPilot AI for speech diarization and summary extraction.
+                          Fetch and browse Zoom cloud audio/video recordings. Import any recording directly into huddleup for speech diarization and summary extraction.
                         </p>
 
                         {isConn && zoom?.masked_identifier && (

@@ -47,7 +47,7 @@ export const SharedMeetingView: React.FC<SharedMeetingViewProps> = ({ shareToken
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to MeetPilot</span>
+            <span>Back to huddleup</span>
           </button>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#8B5CF6] text-[11px] font-mono font-bold">
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -70,7 +70,7 @@ export const SharedMeetingView: React.FC<SharedMeetingViewProps> = ({ shareToken
               onClick={onBackHome}
               className="px-4 py-2 rounded-xl bg-[#8B5CF6] text-white text-xs font-bold cursor-pointer"
             >
-              Open MeetPilot
+              Open huddleup
             </button>
           </div>
         )}

@@ -58,7 +58,7 @@ export const GetStartedModal: React.FC<GetStartedModalProps> = ({
           </div>
 
           <h3 className="text-2xl font-extrabold text-white">
-            Get Started with MeetPilot AI
+            Get started with huddleup
           </h3>
           <p className="text-xs text-slate-400">
             Upload a meeting recording or jump straight into the interactive workspace.

@@ -32,7 +32,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, onOpenG
           </div>
 
           <h3 className="text-3xl font-extrabold text-white">
-            About MeetPilot AI
+            About huddleup
           </h3>
 
           <p className="text-slate-400 text-sm max-w-lg mx-auto leading-relaxed">
@@ -47,7 +47,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose, onOpenG
             "Meetings create work, but the work gets lost."
           </blockquote>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Every day, engineering and product teams spend hundreds of hours discussing specs, architecture decisions, and task assignees in video calls. Yet 20 minutes later, commitments are forgotten, deadlines slip, and teams waste time re-asking "Who agreed to handle authentication?" MeetPilot AI was built as an invisible intelligence layer that turns live voice into structured workspace memory and automated ticket execution.
+            Every day, engineering and product teams spend hundreds of hours discussing specs, architecture decisions, and task assignees in video calls. Yet 20 minutes later, commitments are forgotten, deadlines slip, and teams waste time re-asking "Who agreed to handle authentication?"             huddleup was built as an invisible intelligence layer that turns live voice into structured workspace memory and automated ticket execution.
           </p>
         </div>
 

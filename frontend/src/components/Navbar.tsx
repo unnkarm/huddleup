@@ -34,12 +34,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#11110f]/95 backdrop-blur-xl border-b border-white/[0.08] transition-all">
+    <header className="sticky top-0 z-50 bg-[#fbfaf7]/95 backdrop-blur-xl border-b border-[#171713]/10 transition-all">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-[72px] flex items-center justify-between">
         {/* Brand Logo */}
         <div className="flex items-center gap-3 cursor-pointer group" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <span className="font-editorial text-3xl leading-none text-[#f7f3ea]">MeetPilot</span>
-          <span className="h-2 w-2 rounded-full bg-[#e56f4a] mt-1" />
+          <img src="/huddleup-logo.svg" alt="huddleup" className="h-8 w-auto" />
         </div>
 
         {/* Desktop Navigation Links */}
@@ -60,8 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onLaunchApp}
             className="hover:text-white transition-all flex items-center gap-2 cursor-pointer"
           >
-            <span>App Workspace</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6] animate-pulse"></span>
+            <span>Workspace</span>
           </button>
           <button
             onClick={onOpenPricing}

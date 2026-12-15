@@ -21,7 +21,7 @@ export const TrustedBy: React.FC = () => {
             <span className="h-px w-8 bg-gradient-to-l from-transparent to-slate-700" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#FAFAFA] tracking-tight">
-            Where MeetPilot fits into your week
+            Where huddleup fits into your week
           </h2>
         </div>
 
